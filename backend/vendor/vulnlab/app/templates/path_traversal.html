@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Path Traversal - VulnLab{% endblock %}
+{% block content %}
+<h2>Report Download</h2>
+<div class="hint">💡 {{ hint }}</div>
+{% if flag %}<div class="flag">🚩 Flag captured: {{ flag }}</div>{% endif %}
+<form method="get">
+  <label>Report name<input type="text" name="name" value="{{ name }}" autocomplete="off"></label>
+  <button type="submit">Download</button>
+</form>
+{% if content %}<pre>{{ content }}</pre>{% elif error %}<div class="error">{{ error }}</div>{% endif %}
+<p><a href="/">← back to challenges</a></p>
+{% endblock %}

@@ -1,0 +1,3 @@
+# Runtime dependencies for the optional, isolated CTF web service.
+Flask>=3.0,<4.0
+Pillow>=10.0

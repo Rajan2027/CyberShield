@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cybershield.invalid/contracts/policy.schema.json",
+  "title": "CyberShield local execution policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["organization_id", "version", "issued_at", "expires_at", "allowed_operations", "data_export", "limits"],
+  "properties": {
+    "organization_id": {"type": "string", "format": "uuid"},
+    "version": {"type": "integer", "minimum": 1},
+    "issued_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "allowed_operations": {"type": "array", "uniqueItems": true, "items": {"type": "string", "enum": ["logsift.auth", "logsift.web", "phishnet.eml", "trafficwatch.pcap", "crypto_scan.source", "crypto_scan.archive", "netscan.tcp"]}},
+    "allowed_targets": {"type": "array", "maxItems": 10000, "items": {"type": "string", "maxLength": 253}},
+    "data_export": {"type": "object", "additionalProperties": false, "required": ["D0", "D1", "D2", "D3"], "properties": {"D0": {"type": "boolean"}, "D1": {"type": "boolean"}, "D2": {"type": "boolean"}, "D3": {"type": "boolean", "const": false}}},
+    "limits": {"type": "object", "additionalProperties": false, "required": ["max_concurrent_jobs", "max_runtime_seconds", "max_upload_bytes", "max_findings"], "properties": {"max_concurrent_jobs": {"type": "integer", "minimum": 1, "maximum": 16}, "max_runtime_seconds": {"type": "integer", "minimum": 1, "maximum": 3600}, "max_upload_bytes": {"type": "integer", "minimum": 1024, "maximum": 104857600}, "max_findings": {"type": "integer", "minimum": 1, "maximum": 10000}}}
+  }
+}

@@ -1,0 +1,5 @@
+# No external dependencies — uses only Python's built-in `ast` module for
+# parsing. The test samples import pycryptodome/cryptography/requests/bcrypt
+# to demonstrate real-world usage patterns, but the detector itself never
+# imports or executes the scanned code, so none of those are required to
+# run a scan.

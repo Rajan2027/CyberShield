@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}SSRF - VulnLab{% endblock %}
+{% block content %}
+<h2>URL Preview</h2>
+<div class="hint">💡 {{ hint }}</div>
+{% if flag %}<div class="flag">🚩 Flag captured: {{ flag }}</div>{% endif %}
+<form method="post">
+  <label>URL to preview<input type="url" name="url" value="{{ url }}" autocomplete="off"></label>
+  <button type="submit">Preview</button>
+</form>
+{% if content %}<pre>{{ content }}</pre>{% endif %}
+<p><a href="/">← back to challenges</a></p>
+{% endblock %}

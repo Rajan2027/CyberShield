@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Weak JWT Admin - VulnLab{% endblock %}
+{% block content %}
+<h2>Admin Panel</h2>
+<div class="hint">💡 {{ hint }}</div>
+{% if flag %}<div class="flag">🚩 Flag captured: {{ flag }}</div>{% endif %}
+{% if payload %}<p>Token payload: <code>{{ payload }}</code></p>{% else %}<p>No valid token cookie found. <a href="/challenges/jwt/login">Log in</a> first.</p>{% endif %}
+<p>{% if is_admin %}✅ You are recognized as admin.{% else %}❌ Not an admin (yet).{% endif %}</p>
+<p><a href="/">← back to challenges</a></p>
+{% endblock %}

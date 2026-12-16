@@ -1,0 +1,48 @@
+Subject: Your monthly newsletter from Acme Corp
+From: Acme Corp Newsletter <newsletter@acmecorp.example>
+To: subscriber@example.com
+Reply-To: newsletter@acmecorp.example
+Authentication-Results: mx.example.com; spf=pass
+ smtp.mailfrom=acmecorp.example; dkim=pass; dmarc=pass
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============3560376243083074202=="
+
+--===============3560376243083074202==
+Content-Type: multipart/alternative;
+ boundary="===============5335159787191175956=="
+
+--===============5335159787191175956==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hi there,
+
+Here's what's new at Acme Corp this month: a product update, a blog post, and=
+ our upcoming webinar schedule.
+
+Read more: https://acmecorp.example/newsletter/november
+
+Thanks for being a subscriber!
+The Acme Corp Team
+
+--===============5335159787191175956==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><p>Hi there,</p><p>Here's what's new at Acme Corp this month: a p=
+roduct update, a blog post, and our upcoming webinar schedule.</p><p><a href=
+=3D"https://acmecorp.example/newsletter/november">Read more</a></p><p>Thanks =
+for being a subscriber!<br>The Acme Corp Team</p></body></html>
+
+--===============5335159787191175956==--
+
+--===============3560376243083074202==
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="november-report.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjQgZmFrZSBwZGYgY29udGVudCBmb3IgdGVzdGluZw==
+
+--===============3560376243083074202==--

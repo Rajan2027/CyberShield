@@ -1,0 +1,19 @@
+[project]
+name = "netscan"
+version = "1.0.0"
+description = "A TCP connect-scan and banner-grab tool with explainable misconfig checks, for your own network."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+netscan = "netscan.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["netscan"]

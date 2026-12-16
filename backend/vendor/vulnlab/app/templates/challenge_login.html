@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - VulnLab{% endblock %}
+{% block content %}
+<h2>{{ title }}</h2>
+<div class="hint">💡 {{ hint }}</div>
+{% if flag %}<div class="flag">🚩 Flag captured: {{ flag }}</div>{% endif %}
+{% if error %}<div class="error">{{ error }}</div>{% endif %}
+<form method="post">
+  <label>Username<input type="text" name="username" autocomplete="off"></label>
+  <label>Password<input type="password" name="password" autocomplete="off"></label>
+  {% if extra_field %}<label>{{ extra_field }} (not shown on a normal form - this one's just here so you
+    can see what the server will accept if you add it yourself)
+    <input type="text" name="{{ extra_field }}" autocomplete="off"></label>{% endif %}
+  {% if show_remember %}<label><input type="checkbox" name="remember" value="1" style="width:auto;"> Remember me</label>{% endif %}
+  <button type="submit">{{ submit_label or "Log in" }}</button>
+</form>
+<p><a href="/">← back to challenges</a></p>
+{% endblock %}

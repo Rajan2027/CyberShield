@@ -1,0 +1,22 @@
+[project]
+name = "logsift"
+version = "1.0.0"
+description = "A small local log analyzer / mini-SIEM for SSH auth logs and web access logs."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+logsift = "logsift.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["logsift"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

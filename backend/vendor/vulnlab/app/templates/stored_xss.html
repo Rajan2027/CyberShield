@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Stored XSS - VulnLab{% endblock %}
+{% block content %}
+<h2>Comments</h2>
+<div class="hint">💡 {{ hint }}</div>
+{% if flag %}<div class="flag">🚩 Flag captured: {{ flag }}</div>{% endif %}
+<form method="post">
+  <label>Name<input type="text" name="author" autocomplete="off"></label>
+  <label>Comment<input type="text" name="body" autocomplete="off"></label>
+  <button type="submit">Post</button>
+</form>
+{% for c in comments %}
+<div class="comment"><strong>{{ c.author }}</strong>: {{ c.body | safe }}</div>
+{% endfor %}
+<p style="font-size:.8rem;color:#888;">(Comment bodies above are rendered with <code>| safe</code> -
+that's the bug. Post one, then reload this page.)</p>
+<p><a href="/">← back to challenges</a></p>
+{% endblock %}

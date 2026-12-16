@@ -1,0 +1,22 @@
+[project]
+name = "phishnet"
+version = "1.0.0"
+description = "A small local phishing-email analyzer for .eml files - no network access."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+phishnet = "phishnet.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["phishnet"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

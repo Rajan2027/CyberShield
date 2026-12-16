@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cybershield.invalid/contracts/v1/claim-response.schema.json",
+  "title": "Response to a job-claim request",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "job"
+      ],
+      "properties": {
+        "status": {
+          "const": "idle"
+        },
+        "job": {
+          "type": "null"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "job"
+      ],
+      "properties": {
+        "status": {
+          "const": "claimed"
+        },
+        "job": {
+          "$ref": "job-envelope.schema.json"
+        },
+        "verification_key": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

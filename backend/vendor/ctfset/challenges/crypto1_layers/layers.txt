@@ -1,0 +1,4 @@
+This file has been encoded three times. Peel the layers off to find the flag.
+Hint: look at what kind of characters appear here - that tells you the outermost layer.
+
+443145544830494872326b75724a496c703139694d7939796f7a41694d5479684d313975707a4968715339796f7a416c724b4f306e4a396873443d3d

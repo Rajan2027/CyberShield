@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cybershield.invalid/contracts/result.schema.json",
+  "title": "CyberShield agent job result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["job_id", "organization_id", "agent_id", "started_at", "finished_at", "status", "data_class", "summary", "findings"],
+  "properties": {
+    "job_id": {"type": "string", "format": "uuid"},
+    "organization_id": {"type": "string", "format": "uuid"},
+    "agent_id": {"type": "string", "format": "uuid"},
+    "started_at": {"type": "string", "format": "date-time"},
+    "finished_at": {"type": "string", "format": "date-time"},
+    "status": {"type": "string", "enum": ["succeeded", "failed", "cancelled", "rejected", "expired"]},
+    "data_class": {"type": "string", "enum": ["D0", "D1", "D2", "D3"]},
+    "summary": {"type": "string", "maxLength": 8192},
+    "findings": {"type": "array", "maxItems": 10000, "items": {"type": "object", "maxProperties": 64}},
+    "artifact_refs": {"type": "array", "maxItems": 100, "items": {"type": "string", "maxLength": 512}},
+    "error_code": {"type": ["string", "null"], "maxLength": 128}
+  }
+}

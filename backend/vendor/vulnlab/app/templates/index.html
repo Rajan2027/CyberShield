@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}VulnLab - Home{% endblock %}
+{% block content %}
+<div class="banner">
+  ⚠️ <strong>Run this only on your own machine, on localhost.</strong> Every page here contains a real,
+  working, intentional vulnerability for you to practice exploiting. Do not deploy this where anyone
+  else can reach it, and do not point any tool you build here at a system you don't own or have explicit
+  written permission to test. See docs/README.md for the full rules.
+</div>
+<p>Ten challenges, roughly in order of difficulty. Each page names its own bug in a comment at the top of
+its Python file - read the source once you've either solved it or gotten stuck. Full walkthroughs with
+exact payloads are in <code>docs/SOLUTIONS.md</code>.</p>
+<table>
+  <thead><tr><th>Challenge</th><th>Difficulty</th><th></th></tr></thead>
+  <tbody>
+    {% for c in challenges %}
+    <tr>
+      <td>{{ c.title }}</td>
+      <td class="difficulty-{{ c.difficulty }}">{{ c.difficulty }}</td>
+      <td><a href="{{ c.path }}">Open →</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p style="font-size:.85rem; color:#666;">Seeded accounts for the challenges that use login: <code>alice / alice123</code>,
+<code>bob / bobpass</code>. The admin account's password is intentionally not given to you - every
+challenge is solvable without it.</p>
+{% endblock %}

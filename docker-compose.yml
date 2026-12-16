@@ -1,0 +1,32 @@
+# Production-shaped stack. Supply secrets via an untracked .env file or your secret manager.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: cybershield
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: cybershield
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cybershield"]
+      interval: 5s
+      retries: 10
+  app:
+    build: .
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      CYBERSHIELD_ENV: production
+      CYBERSHIELD_DATABASE_URL: postgresql+psycopg://cybershield:${POSTGRES_PASSWORD}@db:5432/cybershield
+      CYBERSHIELD_AUTH_SECRET: ${CYBERSHIELD_AUTH_SECRET:?set CYBERSHIELD_AUTH_SECRET}
+      CYBERSHIELD_AGENT_SIGNING_KEY: ${CYBERSHIELD_AGENT_SIGNING_KEY:?set CYBERSHIELD_AGENT_SIGNING_KEY}
+      CYBERSHIELD_BOOTSTRAP_TOKEN: ${CYBERSHIELD_BOOTSTRAP_TOKEN:?set CYBERSHIELD_BOOTSTRAP_TOKEN}
+      CYBERSHIELD_METRICS_TOKEN: ${CYBERSHIELD_METRICS_TOKEN:-}
+      CYBERSHIELD_AUTO_CREATE_SCHEMA: "0"
+    ports: ["127.0.0.1:8000:8000"]   # put a TLS-terminating reverse proxy in front
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+volumes:
+  pgdata: {}

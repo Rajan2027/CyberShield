@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}VulnLab{% endblock %}</title>
+  <style>
+    body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; max-width: 780px; margin: 2rem auto; padding: 0 1rem; color: #1c1c1c; background: #fafafa; }
+    header { border-bottom: 2px solid #c0392b; padding-bottom: .5rem; margin-bottom: 1.5rem; }
+    header a { text-decoration: none; color: #1c1c1c; }
+    h1 { font-size: 1.4rem; }
+    .banner { background: #fff3cd; border: 1px solid #ffc107; padding: .6rem 1rem; border-radius: 6px; font-size: .85rem; margin-bottom: 1.5rem; }
+    .hint { background: #e8f0fe; border: 1px solid #8ab4f8; padding: .7rem 1rem; border-radius: 6px; font-size: .9rem; margin: 1rem 0; }
+    .flag { background: #d4edda; border: 1px solid #28a745; padding: .8rem 1rem; border-radius: 6px; font-family: monospace; font-size: 1rem; margin: 1rem 0; }
+    .error { background: #f8d7da; border: 1px solid #dc3545; padding: .6rem 1rem; border-radius: 6px; margin: 1rem 0; }
+    input[type=text], input[type=password], input[type=url] { width: 100%; padding: .5rem; margin: .3rem 0 .8rem; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+    button { background: #c0392b; color: white; border: none; padding: .6rem 1.2rem; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #a93226; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid #ddd; }
+    pre { background: #272822; color: #f8f8f2; padding: 1rem; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+    code { background: #eee; padding: .1rem .3rem; border-radius: 3px; }
+    .comment { border: 1px solid #ddd; border-radius: 6px; padding: .6rem .8rem; margin-bottom: .6rem; }
+    .difficulty-Easy { color: #28a745; } .difficulty-Medium { color: #e67e22; } .difficulty-Hard { color: #c0392b; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><a href="/">🧪 VulnLab</a></h1>
+    <div style="font-size:.8rem; color:#666;">A deliberately vulnerable practice app. Local use only.</div>
+  </header>
+  {% block content %}{% endblock %}
+  <footer style="margin-top:3rem; font-size:.8rem; color:#888; border-top:1px solid #ddd; padding-top:1rem;">
+    VulnLab · every bug on this site is intentional and documented in its source file · see docs/SOLUTIONS.md
+  </footer>
+</body>
+</html>

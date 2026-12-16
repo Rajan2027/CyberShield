@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Reflected XSS - VulnLab{% endblock %}
+{% block content %}
+<h2>Search</h2>
+<div class="hint">💡 {{ hint }}</div>
+{% if flag %}<div class="flag">🚩 Flag captured: {{ flag }}</div>{% endif %}
+<form method="get">
+  <label>Search our catalog<input type="text" name="q" value="{{ q }}" autocomplete="off"></label>
+  <button type="submit">Search</button>
+</form>
+<p>Results for: {{ q | safe }}</p>
+<p style="font-size:.8rem;color:#888;">(That line above is rendered with autoescaping deliberately
+turned off - <code>| safe</code> in the template - which is the bug.)</p>
+<p><a href="/">← back to challenges</a></p>
+{% endblock %}

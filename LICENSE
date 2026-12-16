@@ -1,0 +1,45 @@
+CyberShield Proprietary Software License
+
+Copyright (c) 2026 [COPYRIGHT HOLDER - replace with your name or organization]. All rights reserved.
+
+This software and its documentation ("the Software") are proprietary. No
+license is granted except as stated below.
+
+1. Permitted use. The copyright holder (the "Licensor") grants you a
+   non-exclusive, non-transferable, revocable permission to install and run
+   the Software for your own internal evaluation or internal business use,
+   but only if you received it from the Licensor or someone the Licensor
+   authorized.
+
+2. Restrictions. Unless the Licensor gives you written permission, you may
+   not: (a) copy or redistribute the Software, in whole or in part, in source
+   or binary form; (b) modify it or create derivative works; (c) sell, rent,
+   lease, sublicense or host it as a service for others; (d) remove or alter
+   copyright, license or notice texts; (e) use it to build a competing
+   product.
+
+3. Authorized testing only. The Software includes security-assessment
+   features. You may use them only against systems you own or have explicit
+   written permission to test. You are responsible for complying with all
+   applicable laws.
+
+4. Third-party components. The Software includes or depends on third-party
+   components that carry their own licenses; see THIRD_PARTY_NOTICES.md.
+   Nothing in this license restricts rights you hold under those licenses.
+
+5. Ownership. The Licensor keeps all title and intellectual property rights
+   in the Software. Feedback you give may be used by the Licensor without
+   obligation to you.
+
+6. No warranty. The Software is provided "as is", without warranty of any
+   kind, express or implied, including merchantability, fitness for a
+   particular purpose and non-infringement.
+
+7. Limitation of liability. To the extent the law allows, the Licensor is not
+   liable for any indirect, incidental or consequential damages, or for any
+   loss of data or profits, arising from use of the Software.
+
+8. Termination. This license ends automatically if you break its terms. On
+   termination you must stop using the Software and delete all copies.
+
+For other permissions, contact the Licensor.

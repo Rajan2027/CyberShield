@@ -1,0 +1,82 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+        # Asia/Calcutta guards the naive-datetime session bug (audit DB-01); UTC is the baseline.
+        tz: ["UTC", "Asia/Calcutta", "America/New_York"]
+    env:
+      TZ: ${{ matrix.tz }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: python tools/run_all_tests.py
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit
+      - run: pip-audit -r requirements.txt
+  static-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: ruff check .
+      - run: mypy backend/control_plane backend/agent backend/metrics.py
+      # Medium+ findings in shipped code (tests and vendored sample code deliberately use weak hashes).
+      - run: bandit -q -r backend/main.py backend/agent backend/control_plane backend/metrics.py backend/vendor/cryptolab/cryptolab/modern.py backend/vendor/cryptolab/cryptolab/network.py backend/vendor/cryptolab/cryptolab/experiments.py backend/vendor/cryptolab/cryptolab/registry.py -ll
+  migrations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: CYBERSHIELD_DATABASE_URL=sqlite:////tmp/ci.db python -m alembic -c alembic.ini upgrade head
+      - run: CYBERSHIELD_DATABASE_URL=sqlite:////tmp/ci.db python -m alembic -c alembic.ini check
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      # fail_under is set in pyproject.toml
+      - run: python -m pytest backend/tests --cov -q
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install -r requirements.txt
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: |
+          CYBERSHIELD_ENV=development python -m uvicorn backend.main:app --port 8000 &
+          sleep 8
+          CHROME_PATH=$(node -e "console.log(require('playwright').chromium.executablePath())") node tools/ui_audit.cjs http://localhost:8000/
+          CHROME_PATH=$(node -e "console.log(require('playwright').chromium.executablePath())") node tools/ui_functional.cjs http://localhost:8000/

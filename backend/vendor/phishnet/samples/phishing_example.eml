@@ -1,0 +1,50 @@
+Subject: Urgent: Your account will be suspended - verify now
+From: PayPal Support <security@paypa1-support.com>
+To: victim@example.com
+Reply-To: reply@totally-different-domain.ru
+Authentication-Results: mx.example.com; spf=fail
+ smtp.mailfrom=paypa1-support.com; dkim=fail; dmarc=fail
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============6953753516644159812=="
+
+--===============6953753516644159812==
+Content-Type: multipart/alternative;
+ boundary="===============3535367575310830888=="
+
+--===============3535367575310830888==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Dear Customer,
+
+We have detected unusual activity on your account. Your account will be suspe=
+nded within 24 hours unless you verify your account immediately.
+
+Please click here to verify your account: http://192.0.2.50/verify
+
+Act now to avoid permanent suspension.
+
+PayPal Security Team
+
+--===============3535367575310830888==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><p>Dear Customer,</p><p>We have detected unusual activity on your=
+ account. Your account will be suspended within 24 hours unless you verify yo=
+ur account immediately.</p><p><a href=3D"http://paypa1-support.com/verify-log=
+in">paypal.com/verify</a></p><p>Act now to avoid permanent suspension.</p><p>=
+PayPal Security Team</p></body></html>
+
+--===============3535367575310830888==--
+
+--===============6953753516644159812==
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="invoice.pdf.exe"
+MIME-Version: 1.0
+
+TVqQAAMAAABmYWtlLWJpbmFyeS1jb250ZW50LWZvci10ZXN0aW5n
+
+--===============6953753516644159812==--

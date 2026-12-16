@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Account - VulnLab{% endblock %}
+{% block content %}
+<h2>My Account</h2>
+<div class="hint">💡 {{ hint }}</div>
+{% if flag %}<div class="flag">🚩 Flag captured: {{ flag }}</div>{% endif %}
+{% if authenticated %}
+<p>Logged in as <strong>{{ user.username }}</strong> (role: {{ user.role }}) via remember-me cookie.</p>
+{% else %}
+<p>Not recognized. <a href="/challenges/authbypass/login">Log in</a> first.</p>
+{% endif %}
+<p><a href="/">← back to challenges</a></p>
+{% endblock %}

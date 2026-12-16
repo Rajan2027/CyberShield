@@ -1,0 +1,23 @@
+[project]
+name = "crack"
+version = "1.0.0"
+description = "An offline password/hash cracking lab for hashes you generate yourself."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+crack = "crack.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["crack"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+crack = ["data/*.txt"]

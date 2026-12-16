@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}IDOR - VulnLab{% endblock %}
+{% block content %}
+<h2>Order #{{ order.id }}</h2>
+<div class="hint">💡 {{ hint }}</div>
+{% if flag %}<div class="flag">🚩 Flag captured: {{ flag }}</div>{% endif %}
+<table>
+  <tr><th>Order ID</th><td>{{ order.id }}</td></tr>
+  <tr><th>Belongs to</th><td>{{ owner.username }} (user id {{ owner.id }})</td></tr>
+  <tr><th>Item</th><td>{{ order.item }}</td></tr>
+  <tr><th>Total</th><td>{{ order.total }}</td></tr>
+  <tr><th>Notes</th><td>{{ order.notes }}</td></tr>
+</table>
+<p>{% if is_own_order %}This is your own order (user id {{ session_user_id }}).{% else %}
+<strong>This order belongs to someone else</strong> - you shouldn't be able to see it.{% endif %}</p>
+<p>Try changing the number in the URL: <a href="/challenges/idor/orders/1">orders/1</a>
+<a href="/challenges/idor/orders/2">orders/2</a> <a href="/challenges/idor/orders/3">orders/3</a></p>
+<p><a href="/">← back to challenges</a></p>
+{% endblock %}

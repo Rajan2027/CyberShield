@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Command Injection - VulnLab{% endblock %}
+{% block content %}
+<h2>Network Diagnostic Tool</h2>
+<div class="hint">💡 {{ hint }}</div>
+{% if flag %}<div class="flag">🚩 Flag captured: {{ flag }}</div>{% endif %}
+<form method="post">
+  <label>Host to ping<input type="text" name="host" value="{{ host }}" autocomplete="off"></label>
+  <button type="submit">Ping</button>
+</form>
+{% if output %}<pre>{{ output }}</pre>{% endif %}
+<p><a href="/">← back to challenges</a></p>
+{% endblock %}

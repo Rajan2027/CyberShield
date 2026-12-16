@@ -1,0 +1,22 @@
+[project]
+name = "trafficwatch"
+version = "1.0.0"
+description = "A small local network-traffic analyzer for .pcap files - no live capture, no network access."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "scapy>=2.5"]
+
+[project.scripts]
+trafficwatch = "trafficwatch.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["trafficwatch"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
