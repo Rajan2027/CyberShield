@@ -4,8 +4,13 @@ os.environ.setdefault("CYBERSHIELD_AUTO_CREATE_SCHEMA", "0")
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 from backend.control_plane.identity import Base
-# Register agent tables before Alembic inspects target metadata.
+# Register every table model before Alembic inspects target metadata. A module that is not
+# imported here is invisible to `alembic check`, which then reports its tables as removed.
+import backend.control_plane.account_links  # noqa: F401
 import backend.control_plane.agents  # noqa: F401
+import backend.control_plane.audit_chain  # noqa: F401
+import backend.control_plane.learning  # noqa: F401
+import backend.control_plane.totp  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

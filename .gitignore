@@ -8,6 +8,8 @@ htmlcov/
 .env.*
 !.env.example
 *.log
+# Sample logs that the logsift tests and the API tests read
+!backend/vendor/logsift/samples/*.log
 *.sqlite3
 instance/
 .tmp/

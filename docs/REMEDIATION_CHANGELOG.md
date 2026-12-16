@@ -155,3 +155,13 @@ The login throttle is process-local; use a shared store behind multiple workers.
 - New read-only `GET /api/settings` (`backend/routes/platform.py`) reports live runtime, security controls (set or not set, never the value), database engine, enforced limits and enabled features. It needs sign-in in production like every other tool endpoint.
 - The Settings page renders it with a loading state, an error state with retry, and a refresh button. The theme picker, compact spacing, text size, motion, contrast, start page, status polling and browser data export/import controls were removed; old `cybershield-theme`, `cybershield-compact` and `cybershield-prefs` values are cleared from the browser on load.
 - Tests: `test_settings_api.py` added. `test_agent_client.py` skips the symlink test where Windows refuses symlinks, and `test_hardening.py` accepts Windows drive-letter SQLite URLs.
+
+## CI fixes after the first GitHub run
+
+| Problem | Fix | Where |
+| --- | --- | --- |
+| `alembic check` reported five tables as removed. `env.py` only imported identity and agents, so link tokens, TOTP, recovery codes, the audit chain and lesson progress were missing from the metadata. | Import every model module in `env.py`. | `backend/control_plane/migrations/env.py` |
+| Logsift tests could not find `samples/auth.log` and `samples/access.log`. The `*.log` ignore rule kept them out of git. | Un-ignore the two sample logs. | `.gitignore` |
+| CTFSet tests need the two challenge binaries to be executable, and the bit is lost when files move through zip or Windows. | Commit them with mode 100755 (`git update-index --chmod=+x`). | `backend/vendor/ctfset/challenges/*` |
+| VulnLab and CTFSet suites need Flask and requests, which CI did not install. | Include the vendored dev requirements in `requirements-dev.txt`. | `requirements-dev.txt` |
+| `vulnlab/app/__init__.py` held a copy of the challenge registry, so `create_app` did not exist. | Rebuilt the factory: temporary database for `testing=True`, `instance/vulnlab.db` otherwise, ten blueprints and the home page. | `backend/vendor/vulnlab/app/__init__.py` |
