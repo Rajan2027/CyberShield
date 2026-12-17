@@ -13,4 +13,4 @@ source .venv/bin/activate
 python -c 'import sys; assert sys.version_info >= (3, 10), "Python 3.10 or newer is required"'
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-exec python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+exec python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --no-server-header

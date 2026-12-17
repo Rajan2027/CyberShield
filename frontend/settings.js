@@ -22,11 +22,9 @@
       value.prepend(flag, document.createTextNode(' '));
     }
     wrap.append(value);
-    if (item.env || item.hint) {
+    if (item.hint) {
       const note = el('div', 'settings-note muted tiny');
-      if (item.env) { note.append(document.createTextNode('Environment variable '), el('code', '', item.env)); }
-      if (item.env && item.hint) note.append(document.createTextNode('. '));
-      if (item.hint) note.append(document.createTextNode(item.hint));
+      note.append(document.createTextNode(item.hint));
       wrap.append(note);
     }
     return wrap;

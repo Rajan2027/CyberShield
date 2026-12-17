@@ -165,3 +165,14 @@ The login throttle is process-local; use a shared store behind multiple workers.
 | CTFSet tests need the two challenge binaries to be executable, and the bit is lost when files move through zip or Windows. | Commit them with mode 100755 (`git update-index --chmod=+x`). | `backend/vendor/ctfset/challenges/*` |
 | VulnLab and CTFSet suites need Flask and requests, which CI did not install. | Include the vendored dev requirements in `requirements-dev.txt`. | `requirements-dev.txt` |
 | `vulnlab/app/__init__.py` held a copy of the challenge registry, so `create_app` did not exist. | Rebuilt the factory: temporary database for `testing=True`, `instance/vulnlab.db` otherwise, ten blueprints and the home page. | `backend/vendor/vulnlab/app/__init__.py` |
+
+## Settings and exposure hardening
+
+| Change | Where |
+| --- | --- |
+| `/api/settings` no longer returns the Python version, OS release, interpreter name, environment-variable names, database file name, size or host. | `backend/routes/platform.py` |
+| In production `/api/settings` is limited to organization owners and admins (403 for analysts and viewers). | `backend/routes/platform.py` |
+| In production `/docs`, `/redoc` and `/openapi.json` return 404 unless `CYBERSHIELD_ENABLE_DOCS=1`. | `backend/main.py` |
+| In production `/api/health` returns only `{"status": "ok"}`; development still reports version and mounted labs. | `backend/main.py` |
+| Local run scripts and the Makefile start uvicorn with `--no-server-header`. | `Makefile`, `run_linux_mac.sh`, `run_windows.bat` |
+| The Settings page shows hints only, never environment-variable names; the UI copes with a health response that has no version. | `frontend/settings.js`, `frontend/app.js` |

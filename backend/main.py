@@ -64,6 +64,7 @@ DOCS_CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.j
             "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: https://fastapi.tiangolo.com; "
             "object-src 'none'; frame-ancestors 'none'")
 _DOCS_PATHS = {"/docs", "/redoc", "/docs/oauth2-redirect"}
+_SCHEMA_PATHS = _DOCS_PATHS | {"/openapi.json"}
 
 _REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
 _TRACEPARENT_RE = re.compile(r"^00-([0-9a-f]{32})-[0-9a-f]{16}-[0-9a-f]{2}$")
@@ -108,6 +109,8 @@ async def harden_and_observe(request: Request, call_next):
     response: Response | None = None
     try:
         blocked = await run_in_threadpool(identity.production_tenant_guard, request)
+        if blocked is None and request.url.path in _SCHEMA_PATHS and not platform.docs_enabled():
+            blocked = JSONResponse({"detail": "Not Found"}, status_code=404)
         response = blocked if blocked is not None else await call_next(request)
         status = response.status_code
         path = request.url.path
@@ -143,8 +146,10 @@ identity.ensure_dev_schema()
 
 @app.get("/api/health", tags=["platform"])
 def health():
-    return {"status": "ok", "version": APP_VERSION, "environment": "production" if identity.is_production() else "development",
-            "mounted_labs": MOUNTED_LABS}
+    # A public probe: in production it says only that the process is up and answers.
+    if identity.is_production():
+        return {"status": "ok"}
+    return {"status": "ok", "version": APP_VERSION, "environment": "development", "mounted_labs": MOUNTED_LABS}
 
 
 @app.get("/api/dashboard", tags=["platform"])

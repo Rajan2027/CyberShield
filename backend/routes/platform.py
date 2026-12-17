@@ -1,16 +1,15 @@
 """Read-only report of the running server's real configuration for the Settings page.
 
-Secrets are never returned, only whether each one is configured. Everything here is read from live
-modules and environment variables, so the page cannot drift from what the server is actually doing.
+Secrets are never returned, only whether each one is configured. Nothing that fingerprints the host
+is returned either: no interpreter or OS version, no file paths or sizes, no database host and no
+environment-variable names. In production the page is limited to organization owners and admins.
 """
 from __future__ import annotations
 
 import os
-import platform
-import sys
-from pathlib import Path
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, Request
+from sqlalchemy import select
 from sqlalchemy.engine import make_url
 
 from backend.agent import policy
@@ -21,6 +20,29 @@ from backend.routes.common import MAX_TEXT_BYTES, MAX_UPLOAD_BYTES, MAX_ZIP_FILE
 router = APIRouter(prefix="/api", tags=["platform"])
 
 
+ADMIN_ROLES = ("owner", "admin")
+
+
+def docs_enabled() -> bool:
+    """Interactive API docs and the OpenAPI schema are off in production unless explicitly enabled."""
+    return not identity.is_production() or os.getenv("CYBERSHIELD_ENABLE_DOCS") == "1"
+
+
+def _require_admin(request: Request) -> None:
+    """Development is single-user. In production only an owner or admin of the caller's organization may read this."""
+    if not identity.is_production():
+        return
+    user_id, org_id = identity.actor_from_request(request)
+    role = None
+    if user_id and org_id:
+        with identity.SessionLocal() as db:
+            membership = db.scalar(select(identity.Membership).where(
+                identity.Membership.user_id == user_id, identity.Membership.organization_id == org_id))
+            role = membership.role if membership else None
+    if role not in ADMIN_ROLES:
+        raise HTTPException(403, "Server settings are limited to organization owners and administrators")
+
+
 def _env_set(name: str, minimum: int = 1) -> bool:
     return len(os.getenv(name, "")) >= minimum
 
@@ -29,53 +51,44 @@ def _mib(value: int) -> str:
     return f"{value / (1024 * 1024):g} MiB"
 
 
-def _row(label: str, value: str, status: str = "info", env: str | None = None, hint: str | None = None) -> dict:
+def _row(label: str, value: str, status: str = "info", hint: str | None = None) -> dict:
     row = {"label": label, "value": value, "status": status}
-    if env:
-        row["env"] = env
     if hint:
         row["hint"] = hint
     return row
 
 
 def _database() -> list[dict]:
-    url = make_url(identity.DATABASE_URL)
-    backend = url.get_backend_name()
-    rows = [_row("Engine", backend, env="CYBERSHIELD_DATABASE_URL")]
-    if backend == "sqlite":
-        path = Path(url.database or "")
-        in_memory = not url.database or url.database == ":memory:"
-        rows.append(_row("Location", "in memory" if in_memory else path.name))
-        if not in_memory and path.exists():
-            rows.append(_row("File size", f"{path.stat().st_size / 1024:.0f} KiB"))
-        if identity.is_production():
-            rows.append(_row("Production suitability", "SQLite is for development only", "warn",
-                             hint="Use PostgreSQL for a shared server."))
-    else:
-        rows.append(_row("Host", url.host or "unknown"))
+    backend = make_url(identity.DATABASE_URL).get_backend_name()
+    rows = [_row("Engine", backend)]
+    if backend == "sqlite" and identity.is_production():
+        rows.append(_row("Production suitability", "SQLite is for development only", "warn",
+                         "Use PostgreSQL for a shared server."))
     return rows
 
 
 def _security() -> list[dict]:
     production = identity.is_production()
     custom_secret = identity.SECRET != identity._DEV_SECRET
+    signing_key = _env_set("CYBERSHIELD_AGENT_SIGNING_KEY")
+    bootstrap = _env_set("CYBERSHIELD_BOOTSTRAP_TOKEN", 24)
     metrics_set = _env_set("CYBERSHIELD_METRICS_TOKEN")
     return [
-        _row("Mode", "Production" if production else "Development", "ok" if production else "info", "CYBERSHIELD_ENV",
+        _row("Mode", "Production" if production else "Development", "ok" if production else "info",
              "Production mode requires sign-in for every tool endpoint."),
         _row("Session signing secret", "Custom secret configured" if custom_secret else "Built-in development secret",
-             "ok" if custom_secret else "warn", "CYBERSHIELD_AUTH_SECRET",
+             "ok" if custom_secret else "warn",
              None if custom_secret else "Set a random secret of 32+ characters before sharing this server."),
-        _row("Agent job signing key", "Configured" if _env_set("CYBERSHIELD_AGENT_SIGNING_KEY") else "Development key file",
-             "ok" if _env_set("CYBERSHIELD_AGENT_SIGNING_KEY") else "warn", "CYBERSHIELD_AGENT_SIGNING_KEY",
-             None if _env_set("CYBERSHIELD_AGENT_SIGNING_KEY") else "Required in production."),
-        _row("First-owner setup token", "Set" if _env_set("CYBERSHIELD_BOOTSTRAP_TOKEN", 24) else "Not set",
-             "ok" if _env_set("CYBERSHIELD_BOOTSTRAP_TOKEN", 24) else "info", "CYBERSHIELD_BOOTSTRAP_TOKEN",
-             None if _env_set("CYBERSHIELD_BOOTSTRAP_TOKEN", 24) else "Creating the first owner account is disabled until a 24+ character token is set."),
+        _row("Agent job signing key", "Configured" if signing_key else "Development key file",
+             "ok" if signing_key else "warn", None if signing_key else "Required in production."),
+        _row("First-owner setup token", "Set" if bootstrap else "Not set", "ok" if bootstrap else "info",
+             None if bootstrap else "Creating the first owner account is disabled until a 24+ character token is set."),
         _row("Metrics endpoint", ("Protected by a token" if metrics_set else "Hidden (no token set)") if production else "Open on loopback",
-             "ok" if (metrics_set or not production) else "info", "CYBERSHIELD_METRICS_TOKEN"),
+             "ok" if (metrics_set or not production) else "info"),
+        _row("API documentation", "Enabled" if docs_enabled() else "Disabled in production",
+             "info" if docs_enabled() else "ok"),
         _row("Private-key operations", "Disabled on this server" if production else "Allowed", "ok" if production else "info",
-             hint="Key generation, signing and decryption are refused in production so private keys never leave your machine."),
+             "Key generation, signing and decryption are refused in production so private keys never leave your machine."),
     ]
 
 
@@ -112,17 +125,14 @@ def _features() -> list[dict]:
 
 
 @router.get("/settings")
-def settings():
+def settings(request: Request):
+    _require_admin(request)
     from backend import main
 
     return {
         "sections": [
-            {"id": "runtime", "title": "Runtime", "rows": [
-                _row("Application", "CyberShield"), _row("Version", main.APP_VERSION),
-                _row("Python", platform.python_version()), _row("System", f"{platform.system()} {platform.release()}"),
-                _row("Interpreter", Path(sys.executable).name),
-            ]},
-            {"id": "security", "title": "Security controls", "description": "Set with environment variables on the server, then restart. Values are never shown, only whether they are set.", "rows": _security()},
+            {"id": "runtime", "title": "Runtime", "rows": [_row("Application", "CyberShield"), _row("Version", main.APP_VERSION)]},
+            {"id": "security", "title": "Security controls", "description": "Configured on the server and applied after a restart. Values are never shown, only whether they are set.", "rows": _security()},
             {"id": "database", "title": "Database", "rows": _database()},
             {"id": "limits", "title": "Limits", "description": "Enforced by the server on every request.", "rows": _limits()},
             {"id": "features", "title": "Features", "rows": _features()},
