@@ -47,20 +47,34 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Install, self-test and uninstall the installer
         shell: pwsh
+        timeout-minutes: 10
         run: |
+          function Invoke-Timed($file, $arguments, $seconds, $what) {
+            Write-Host "== $what"
+            $p = Start-Process -FilePath $file -ArgumentList $arguments -PassThru
+            if (-not $p.WaitForExit($seconds * 1000)) {
+              Write-Host "TIMEOUT after $seconds s: $what"
+              Get-Process | Where-Object { $_.Path -and $_.Path -like "*CyberShield*" -or $_.Name -like "unins*" -or $_.Name -like "CyberShield-Setup*" } | Select-Object Name, Id, Path | Format-Table | Out-String | Write-Host
+              Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+              return $null
+            }
+            return $p.ExitCode
+          }
           $dir = "$env:RUNNER_TEMP\CyberShieldInstalled"
-          $setup = Start-Process dist\CyberShield-Setup.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=$dir","/LOG=$env:RUNNER_TEMP\setup.log" -Wait -PassThru
-          if ($setup.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 40; exit 1 }
+          $log = "$env:RUNNER_TEMP\setup.log"
+          $code = Invoke-Timed (Resolve-Path dist\CyberShield-Setup.exe).Path @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$dir", "/LOG=$log") 180 "install"
+          if (Test-Path $log) { Get-Content $log -Tail 40 }
+          if ($code -ne 0) { Write-Error "install failed or timed out (exit $code)"; exit 1 }
           foreach ($file in "CyberShield.exe", "LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "licenses\psycopg-LGPL-3.0.txt") {
             if (-not (Test-Path "$dir\$file")) { Write-Error "Missing after install: $file"; exit 1 }
           }
           $env:CYBERSHIELD_DESKTOP_HOME = "$env:RUNNER_TEMP\cs-installed"
-          $p = Start-Process -FilePath "$dir\CyberShield.exe" -ArgumentList "--selftest" -Wait -PassThru -RedirectStandardOutput out2.txt -RedirectStandardError err2.txt
+          $code = Invoke-Timed "$dir\CyberShield.exe" @("--selftest") 120 "self-test of the installed app"
           Get-ChildItem "$env:RUNNER_TEMP\cs-installed" -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName | Where-Object { $_ -notmatch '^\{"ts"' } | Select-Object -Last 30 }
-          if ($p.ExitCode -ne 0) { exit 1 }
-          $un = Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
-          if ($un.ExitCode -ne 0) { exit 1 }
-          Start-Sleep -Seconds 3
+          if ($code -ne 0) { Write-Error "installed self-test failed or timed out (exit $code)"; exit 1 }
+          $code = Invoke-Timed "$dir\unins000.exe" @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART") 120 "uninstall"
+          if ($code -ne 0) { Write-Error "uninstall failed or timed out (exit $code)"; exit 1 }
+          Start-Sleep -Seconds 5
           if (Test-Path "$dir\CyberShield.exe") { Write-Error "The uninstaller left CyberShield.exe behind"; exit 1 }
       - uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
