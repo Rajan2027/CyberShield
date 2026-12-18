@@ -1,5 +1,5 @@
 name: desktop-windows
-# Builds the Windows app and attaches CyberShield-Windows.zip to the run (and to a GitHub release when you push a v* tag).
+# Builds the Windows app. A v* tag publishes CyberShield-Windows.zip on a GitHub release; a manual run also keeps a 3-day artifact.
 on:
   workflow_dispatch:
   push:
@@ -24,11 +24,16 @@ jobs:
           Get-Content out.txt, err.txt | Select-Object -Last 15
           if ($p.ExitCode -ne 0) { exit 1 }
       - run: Compress-Archive -Path dist\CyberShield -DestinationPath dist\CyberShield-Windows.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CyberShield-Windows
-          path: dist/CyberShield-Windows.zip
+      # Release assets do not count against the Actions artifact storage quota, so publish first.
       - uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
           files: dist/CyberShield-Windows.zip
+      # A short-lived copy for manual runs. A full storage quota must not fail the build or the release.
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: CyberShield-Windows
+          path: dist/CyberShield-Windows.zip
+          retention-days: 3
+          compression-level: 0
