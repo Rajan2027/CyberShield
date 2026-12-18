@@ -26,7 +26,7 @@ CyberShield is proprietary (see `LICENSE`). It uses the open-source components b
 
 ### LGPL component (psycopg)
 
-psycopg is licensed under the LGPL-3.0. It is used unmodified as a separate library. If you ship the Windows desktop build, which bundles it, you must also: include the LGPL-3.0 text, say that psycopg is used, and let users replace it with their own version (the one-folder PyInstaller build keeps it as a separate file, which supports this). A lawyer should confirm the exact obligations for your distribution. If you never ship the desktop build and only run the server yourself, these distribution duties do not arise.
+psycopg is licensed under the LGPL-3.0. It is used unmodified as a separate library. If you ship the Windows desktop build, which bundles it, you must also: include the LGPL-3.0 text (shipped as `licenses/psycopg-LGPL-3.0.txt` and copied next to the exe by the Windows build), say that psycopg is used, and let users replace it with their own version (the one-folder PyInstaller build keeps it as a separate file, which supports this). A lawyer should confirm the exact obligations for your distribution. If you never ship the desktop build and only run the server yourself, these distribution duties do not arise.
 
 ## Vendored tools (`backend/vendor/`)
 

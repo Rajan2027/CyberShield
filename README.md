@@ -217,4 +217,4 @@ Eight guided lessons with per-student exercises and a class progress view for in
 
 ## License
 
-CyberShield is proprietary software. Copyright holder and terms are in [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Replace the `[COPYRIGHT HOLDER ...]` placeholder in `LICENSE` and `NOTICE` before you share the project.
+CyberShield is proprietary software. Copyright (c) 2026 Rajan Kumar. The terms are in [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The Windows build ships `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md` and a `licenses` folder next to `CyberShield.exe`.

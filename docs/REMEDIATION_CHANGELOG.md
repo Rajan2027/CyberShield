@@ -186,3 +186,12 @@ The login throttle is process-local; use a shared store behind multiple workers.
 | Limits: 25 megapixels, 1 MiB payload, 10 MiB upload, password up to 1024 characters. Problems return 400, never 500. Names inside a hidden file cannot carry a path. | `backend/stego.py`, `backend/routes/steganography.py` |
 | New page, navigation entry and directory card. | `frontend/index.html`, `frontend/stego.js`, `frontend/app.js`, `frontend/styles.css` |
 | Tests: round trips at every bit depth, password and tamper checks, limits, detector behaviour on clean and hidden images, and the HTTP API. | `backend/tests/test_stego.py` |
+
+## License and legal placeholders
+
+| Change | Where |
+| --- | --- |
+| Copyright holder set to Rajan Kumar in `LICENSE` and `NOTICE`, the README and the in-app Privacy and terms page. Change the name in all four places if another person or organization should own the software. | `LICENSE`, `NOTICE`, `README.md`, `frontend/index.html` |
+| The psycopg LGPL-3.0 text is now in the repository and the Windows build copies it, with `LICENSE`, `NOTICE` and `THIRD_PARTY_NOTICES.md`, next to `CyberShield.exe`. | `licenses/`, `build_desktop_windows.bat`, `.github/workflows/desktop-windows.yml` |
+| `build_desktop_windows.bat` zips with `tar`, which avoids the "file is being used by another process" error from `Compress-Archive`. | `build_desktop_windows.bat` |
+| Still open: the origin and licenses of the tools under `backend/vendor/` need the owner's confirmation. | `THIRD_PARTY_NOTICES.md` |

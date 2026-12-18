@@ -23,6 +23,11 @@ jobs:
           $p = Start-Process -FilePath dist\CyberShield\CyberShield.exe -ArgumentList "--selftest" -Wait -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
           Get-Content out.txt, err.txt | Select-Object -Last 15
           if ($p.ExitCode -ne 0) { exit 1 }
+      - name: Add license texts to the app folder
+        shell: pwsh
+        run: |
+          Copy-Item LICENSE, NOTICE, THIRD_PARTY_NOTICES.md dist\CyberShield\
+          Copy-Item licenses dist\CyberShield\licenses -Recurse
       - run: Compress-Archive -Path dist\CyberShield -DestinationPath dist\CyberShield-Windows.zip
       # Release assets do not count against the Actions artifact storage quota, so publish first.
       - uses: softprops/action-gh-release@v2

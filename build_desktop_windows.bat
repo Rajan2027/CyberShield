@@ -13,7 +13,15 @@ if errorlevel 1 goto :error
 pyinstaller desktop\cybershield.spec --noconfirm --distpath dist --workpath build
 if errorlevel 1 goto :error
 echo.
-powershell -NoProfile -Command "Compress-Archive -Path dist\CyberShield -DestinationPath dist\CyberShield-Windows.zip -Force"
+rem Ship the license texts next to the exe (the LGPL text for psycopg must travel with the build).
+copy /y LICENSE dist\CyberShield\ >nul
+copy /y NOTICE dist\CyberShield\ >nul
+copy /y THIRD_PARTY_NOTICES.md dist\CyberShield\ >nul
+xcopy /e /i /y licenses dist\CyberShield\licenses >nul
+rem tar writes the zip without the file-lock errors that Compress-Archive can hit while antivirus scans the build.
+if exist dist\CyberShield-Windows.zip del /q dist\CyberShield-Windows.zip
+tar -a -c -f dist\CyberShield-Windows.zip -C dist CyberShield
+if errorlevel 1 goto :error
 echo Built: dist\CyberShield\CyberShield.exe
 echo Share this file: dist\CyberShield-Windows.zip  (unzip anywhere, run CyberShield.exe)
 exit /b 0
