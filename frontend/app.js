@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const api = '/api';
 const pageNames = {
   overview:'Overview', engines:'All security engines', lessons:'Guided lessons', password:'Password Security Analyzer',
-  cryptolab:'Encryption & Decryption Lab', hashing:'Hash Generator & Integrity Checker', attacks:'Cryptographic Attack Simulator', pki:'Public Key Cryptography Toolkit', signatures:'Digital Signature & Document Verification', crypto:'Code Security Scanner', logs:'LogSift · SOC Analysis',
+  cryptolab:'Encryption & Decryption Lab', hashing:'Hash Generator & Integrity Checker', attacks:'Cryptographic Attack Simulator', pki:'Public Key Cryptography Toolkit', stego:'Steganography Studio', signatures:'Digital Signature & Document Verification', crypto:'Code Security Scanner', logs:'LogSift · SOC Analysis',
   network:'Network Security Analyzer', phish:'Email & Communication Security', traffic:'Traffic Intelligence',
   ctfset:'CTF Arena', controlplane:'Authentication & Access Control', vulnlab:'Vulnerability Lab', settings:'Settings', web:'Web Security Scanner', report:'Report', legal:'Privacy and terms', help:'Help & safety', about:'About CyberShield'
 };

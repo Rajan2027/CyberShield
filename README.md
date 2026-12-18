@@ -1,8 +1,8 @@
 # CyberShield — Local Security Research Workspace
 
-CyberShield combines ten educational security tools behind a local FastAPI API and a static HTML/CSS/JavaScript frontend. The original module sources, tests, sample data and challenge materials remain under `backend/vendor/`.
+CyberShield combines eleven educational security tools behind a local FastAPI API and a static HTML/CSS/JavaScript frontend. The original module sources, tests, sample data and challenge materials remain under `backend/vendor/`.
 
-## Main menu: ten security modules
+## Main menu: eleven security modules
 
 | Menu entry | What it covers |
 | --- | --- |
@@ -11,6 +11,7 @@ CyberShield combines ten educational security tools behind a local FastAPI API a
 | Password Security Analyzer | Strength estimation and offline wordlist, rule and brute-force exercises |
 | Cryptographic Attack Simulator | Break Caesar, Vigenere, XOR and substitution ciphers; padding-oracle and length-extension demonstrations on toy targets |
 | Public Key Cryptography Toolkit | RSA, EC P-256 and Ed25519 key generation, key inspection and fingerprints, RSA-OAEP encrypt and decrypt |
+| Steganography Studio | Hide a message or file in a PNG or BMP image (optional AES-256-GCM password), recover it, and test an image for hidden data with a chi-square pairs test and a low-bit view |
 | Digital Signature & Document Verification | Sign and verify documents (RSA-PSS, ECDSA, Ed25519) with a clear valid or invalid verdict |
 | Network Security Analyzer | Authorized, bounded TCP connect scans |
 | Web Security Scanner | Passive header, cookie, TLS and certificate check |

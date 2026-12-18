@@ -12,6 +12,7 @@ from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.engine import make_url
 
+from backend import stego
 from backend.agent import policy
 from backend.control_plane import identity
 from backend.routes import cryptolab, labs, netscan, password
@@ -99,6 +100,8 @@ def _limits() -> list[dict]:
         _row("File upload", _mib(MAX_UPLOAD_BYTES)), _row("Text input", _mib(MAX_TEXT_BYTES)),
         _row("Source files per archive", str(MAX_ZIP_FILES)), _row("Cryptography Lab request body", _mib(main.LAB_MAX_BODY)),
         _row("Cryptography Lab concurrent runs", "4"),
+        _row("Steganography image size", f"{stego.MAX_PIXELS // 1_000_000} megapixels"),
+        _row("Steganography payload", _mib(stego.MAX_PAYLOAD)),
         _row("Brute-force search space", f"{password.MAX_BRUTE_CANDIDATES:,} candidates"),
         _row("Hash targets per file", str(password.MAX_TARGETS)),
         _row("Network scan ports per request", str(netscan.MAX_SCAN_PORTS)),

@@ -176,3 +176,13 @@ The login throttle is process-local; use a shared store behind multiple workers.
 | In production `/api/health` returns only `{"status": "ok"}`; development still reports version and mounted labs. | `backend/main.py` |
 | Local run scripts and the Makefile start uvicorn with `--no-server-header`. | `Makefile`, `run_linux_mac.sh`, `run_windows.bat` |
 | The Settings page shows hints only, never environment-variable names; the UI copes with a health response that has no version. | `frontend/settings.js`, `frontend/app.js` |
+
+## Steganography Studio
+
+| Change | Where |
+| --- | --- |
+| New tool: hide a message or file in the low bits of a PNG, BMP or JPEG cover (saved as PNG), with 1, 2 or 4 bits per channel and an optional AES-256-GCM password (scrypt key). Extraction detects the bit depth. | `backend/stego.py`, `backend/routes/steganography.py` |
+| Steganalysis: chi-square pairs test over growing windows, header detection and a low-bit plane view. It targets sequential low-bit hiding and is documented as inconclusive for other methods and small payloads. | `backend/stego.py` |
+| Limits: 25 megapixels, 1 MiB payload, 10 MiB upload, password up to 1024 characters. Problems return 400, never 500. Names inside a hidden file cannot carry a path. | `backend/stego.py`, `backend/routes/steganography.py` |
+| New page, navigation entry and directory card. | `frontend/index.html`, `frontend/stego.js`, `frontend/app.js`, `frontend/styles.css` |
+| Tests: round trips at every bit depth, password and tamper checks, limits, detector behaviour on clean and hidden images, and the HTTP API. | `backend/tests/test_stego.py` |

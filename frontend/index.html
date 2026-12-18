@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f6f5f0">
-<meta name="description" content="CyberShield is a local workspace of ten security tools: password and hash analysis, a cryptography lab, code scanning, log, network, email and traffic analysis, a CTF arena and a vulnerability lab."><title>CyberShield, local security workspace</title>
+<meta name="description" content="CyberShield is a local workspace of eleven security tools: password and hash analysis, a cryptography lab, code scanning, log, network, email and traffic analysis, a CTF arena and a vulnerability lab."><title>CyberShield, local security workspace</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/styles.css">
 </head>
@@ -13,6 +13,7 @@
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M16 7l3 3"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="10" r="1.5"/><path d="m4 18 5-5 3 3 3-4 5 6"/></symbol>
 <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 10a1 1 0 0 0 .9 1.5h12.2A1 1 0 0 0 19 19l-5-10V3M8 15h8"/></symbol>
 <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 6l-3 12"/></symbol>
 <symbol id="i-lines" viewBox="0 0 24 24"><path d="M5 5h14M5 10h14M5 15h9M5 20h6"/></symbol>
@@ -44,6 +45,7 @@
     <button class="nav" data-view="password"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-key"/></svg> Password Security Analyzer</button>
     <button class="nav" data-view="attacks"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg> Cryptographic Attack Simulator</button>
     <button class="nav" data-view="pki"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-key"/></svg> Public Key Cryptography Toolkit</button>
+    <button class="nav" data-view="stego"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> Steganography Studio</button>
     <button class="nav" data-view="signatures"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg> Digital Signature &amp; Document Verification</button>
     <button class="nav" data-view="network"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-target"/></svg> Network Security Analyzer</button>
     <button class="nav" data-view="web"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> Web Security Scanner</button>
@@ -84,6 +86,7 @@
           <li><button class="ov-tool" type="button" data-open="hashing"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-lines"/></svg><b>Hash Generator &amp; Integrity Checker</b><small>Hash text or files, check a download against its published checksum, compare two files.</small><span class="tool-open">Open</span></button></li>
 <li><button class="ov-tool" type="button" data-open="attacks"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg><b>Cryptographic Attack Simulator</b><small>Break weak ciphers and replay padding-oracle and length-extension attacks on toy targets.</small><span class="tool-open">Open</span></button></li>
 <li><button class="ov-tool" type="button" data-open="pki"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-key"/></svg><b>Public Key Cryptography Toolkit</b><small>Generate RSA, EC and Ed25519 keys, inspect fingerprints, encrypt and decrypt short messages.</small><span class="tool-open">Open</span></button></li>
+<li><button class="ov-tool" type="button" data-open="stego"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><b>Steganography Studio</b><small>Hide a message or file in an image, recover it, and test images for hidden data.</small><span class="tool-open">Open</span></button></li>
 <li><button class="ov-tool" type="button" data-open="signatures"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg><b>Digital Signature &amp; Document Verification</b><small>Sign documents and verify signatures with the signer public key.</small><span class="tool-open">Open</span></button></li>
 <li><button class="ov-tool" type="button" data-open="controlplane"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-server"/></svg><b>Authentication &amp; Access Control</b><small>Sign in, manage the team and roles, run signed agent jobs, and verify the tamper-evident audit log.</small><span class="tool-open">Open</span></button></li>
 <li><button class="ov-tool" type="button" data-open="logs"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-lines"/></svg><b>LogSift</b><small>Investigate SSH authentication logs and web access logs for suspicious activity.</small><span class="tool-open">Open</span></button></li>
@@ -162,6 +165,25 @@ api_key = "sk_test_1234567890abcdef"</textarea></label><button class="primary" i
       <article class="panel spaced"><h3>Decrypt a message</h3><label for="pki-dec-priv">Your private key (RSA, PEM)<textarea id="pki-dec-priv" rows="5" spellcheck="false" autocomplete="off" placeholder="-----BEGIN PRIVATE KEY-----"></textarea></label><label for="pki-dec-pass">Passphrase (if the key is encrypted)<input id="pki-dec-pass" type="password" autocomplete="off" autocomplete="off"></label><label for="pki-dec-ct">Ciphertext (base64)<textarea id="pki-dec-ct" rows="3" spellcheck="false" autocomplete="off" placeholder=""></textarea></label><button class="secondary" id="pki-dec" type="button">Decrypt</button><div id="pki-dec-result" class="result empty" aria-live="polite">Result appears here.</div></article>
       <div class="notice"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><div><b>Private keys stay with you</b><p>Never paste a private key into a CyberShield server that other people use. Key generation, signing and decryption are refused when the app runs in production mode.</p></div></div>
     </section>
+    <section id="stego" class="view">
+      <div class="section-head"><div><div class="eyebrow">Analyze / images</div><h1>Steganography Studio</h1><p>Hide a message or a file inside a picture, recover it later, and test any image for signs of hidden data. Everything runs on this computer.</p></div></div>
+      <article class="panel"><h2 class="panel-title">Hide data in an image</h2>
+        <div class="form-grid"><label for="sg-cover">Cover image (PNG, BMP or JPEG)<input id="sg-cover" type="file" accept="image/png,image/bmp,image/jpeg"></label><label for="sg-bits">Bits per colour channel<select id="sg-bits"><option value="1">1 (least visible, holds the least)</option><option value="2">2</option><option value="4">4 (visible noise, holds the most)</option></select></label></div>
+        <label for="sg-message">Message<textarea id="sg-message" rows="4" spellcheck="false" autocomplete="off" placeholder="Type the text to hide"></textarea></label>
+        <label for="sg-file">Or a file to hide (up to 1 MiB). A chosen file is used instead of the message.<input id="sg-file" type="file"></label>
+        <label for="sg-pass">Password (optional). It seals the data with AES-256-GCM.<input id="sg-pass" type="password" autocomplete="new-password"></label>
+        <div class="button-row"><button class="secondary" id="sg-capacity" type="button">Check capacity</button><button class="primary" id="sg-embed" type="button">Hide data</button></div>
+        <div id="sg-embed-result" class="result empty" aria-live="polite">The new image appears here. Save it as PNG and keep it unchanged.</div></article>
+      <article class="panel spaced"><h3>Reveal hidden data</h3><p class="muted">Use the PNG or BMP that the hiding step produced. The bit depth is detected for you.</p>
+        <label for="sg-reveal-image">Image with hidden data<input id="sg-reveal-image" type="file" accept="image/png,image/bmp"></label>
+        <label for="sg-reveal-pass">Password (only if you set one)<input id="sg-reveal-pass" type="password" autocomplete="off"></label>
+        <button class="secondary" id="sg-reveal" type="button">Reveal</button><div id="sg-reveal-result" class="result empty" aria-live="polite">The recovered data appears here.</div></article>
+      <article class="panel spaced"><h3>Look for hidden data</h3><p class="muted">A statistical test (chi-square pairs) plus a view of the low bits. It looks for the sequential low-bit hiding this tool uses, so it can miss other methods and tiny payloads.</p>
+        <label for="sg-inspect-image">Image to test<input id="sg-inspect-image" type="file" accept="image/png,image/bmp,image/jpeg"></label>
+        <button class="secondary" id="sg-inspect" type="button">Test image</button><div id="sg-inspect-result" class="result empty" aria-live="polite">The verdict and the low-bit view appear here.</div></article>
+      <div class="notice"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><div><b>Hiding is not encryption</b><p>Anyone who knows to look can read unprotected hidden data, and JPEG compression or a re-upload to most websites destroys it. Add a password for real secrecy, and use this only on data you own.</p></div></div>
+    </section>
+
     <section id="signatures" class="view">
       <div class="section-head"><div><div class="eyebrow">Analyze / signatures</div><h1>Digital Signature &amp; Document Verification</h1><p>Sign a document or text with a private key, and verify a signature with the matching public key. A valid signature shows the document has not changed since it was signed by that key.</p></div></div>
       <article class="panel"><h2 class="panel-title">Sign a document</h2><label for="sig-priv">Your private key (PEM)<textarea id="sig-priv" rows="5" spellcheck="false" autocomplete="off" placeholder="-----BEGIN PRIVATE KEY-----"></textarea></label><label for="sig-pass">Passphrase (if the key is encrypted)<input id="sig-pass" type="password" autocomplete="off" autocomplete="off"></label><label for="sig-file">Document file<input id="sig-file" type="file"></label><label for="sig-text">Or text to sign<textarea id="sig-text" rows="3" spellcheck="false" autocomplete="off" placeholder=""></textarea></label><button class="primary" id="sig-sign" type="button">Sign</button><div id="sig-sign-result" class="result empty" aria-live="polite">The signature appears here. Send it with the document.</div></article>
@@ -198,6 +220,7 @@ api_key = "sk_test_1234567890abcdef"</textarea></label><button class="primary" i
       <button class="module-card" data-open="hashing" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-lines"/></svg><b>Hash Generator &amp; Integrity Checker</b><small>Hash text or files, check a download against its published checksum, compare two files.</small></button>
 <button class="module-card" data-open="attacks" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg><b>Cryptographic Attack Simulator</b><small>Break weak ciphers and replay padding-oracle and length-extension attacks on toy targets.</small></button>
 <button class="module-card" data-open="pki" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-key"/></svg><b>Public Key Cryptography Toolkit</b><small>Generate RSA, EC and Ed25519 keys, inspect fingerprints, encrypt and decrypt short messages.</small></button>
+<button class="module-card" data-open="stego" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><b>Steganography Studio</b><small>Hide a message or file in an image, recover it, and test images for hidden data.</small></button>
 <button class="module-card" data-open="signatures" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg><b>Digital Signature &amp; Document Verification</b><small>Sign documents and verify signatures with the signer public key.</small></button>
 <button class="module-card" data-open="controlplane" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-server"/></svg><b>Authentication &amp; Access Control</b><small>Sign in, manage the team and roles, run signed agent jobs, and verify the tamper-evident audit log.</small></button>
 <button class="module-card" data-open="logs" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-lines"/></svg><b>LogSift</b><small>SSH authentication and web access log investigation.</small></button>
@@ -306,5 +329,5 @@ api_key = "sk_test_1234567890abcdef"</textarea></label><button class="primary" i
   </form>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div><script src="/app.js"></script><script src="/controlplane.js"></script><script src="/settings.js"></script><script src="/cryptolib.js"></script>
-<script src="/webcheck.js"></script><script src="/report.js"></script><script src="/pki.js"></script><script src="/lessons.js"></script><script src="/signin.js"></script>
+<script src="/webcheck.js"></script><script src="/report.js"></script><script src="/pki.js"></script><script src="/stego.js"></script><script src="/lessons.js"></script><script src="/signin.js"></script>
 </body></html>
