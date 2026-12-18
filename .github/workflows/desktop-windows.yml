@@ -21,7 +21,9 @@ jobs:
         run: |
           $env:CYBERSHIELD_DESKTOP_HOME = "$env:RUNNER_TEMP\cs"
           $p = Start-Process -FilePath dist\CyberShield\CyberShield.exe -ArgumentList "--selftest" -Wait -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
-          Get-Content out.txt, err.txt | Select-Object -Last 15
+          # The windowed exe has no console, so its output goes to the app log. Show both.
+          Get-Content out.txt, err.txt -ErrorAction SilentlyContinue | Select-Object -Last 15
+          Get-ChildItem "$env:RUNNER_TEMP\cs" -Filter *.log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName | Where-Object { $_ -notmatch '^\{"ts"' } | Select-Object -Last 30 }
           if ($p.ExitCode -ne 0) { exit 1 }
       - name: Add license texts to the app folder
         shell: pwsh

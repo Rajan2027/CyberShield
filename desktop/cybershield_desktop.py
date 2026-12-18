@@ -8,12 +8,15 @@ from __future__ import annotations
 
 import argparse
 import base64
+import io
+import json
 import os
 import secrets
 import socket
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 import webbrowser
 from pathlib import Path
@@ -99,11 +102,119 @@ def wait_ready(port: int, timeout: float = 30.0) -> bool:
     return False
 
 
+def _http(url: str, path: str, body: dict | None = None, form: tuple[bytes, str] | None = None) -> tuple[int, object]:
+    """Tiny HTTP client for the self-test (stdlib only, so it works inside the frozen build)."""
+    data, headers = None, {}
+    if body is not None:
+        data, headers = json.dumps(body).encode(), {"Content-Type": "application/json"}
+    elif form is not None:
+        data, headers = form[0], {"Content-Type": form[1]}
+    req = urllib.request.Request(url.rstrip("/") + path, data=data, headers=headers, method="POST" if data else "GET")
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            status, raw = resp.status, resp.read()
+    except urllib.error.HTTPError as exc:
+        status, raw = exc.code, exc.read()
+    try:
+        return status, json.loads(raw)
+    except ValueError:
+        return status, raw.decode("utf-8", "replace")
+
+
+def _multipart(fields: dict[str, str], files: dict[str, tuple[str, bytes]]) -> tuple[bytes, str]:
+    boundary = "----cybershield" + secrets.token_hex(8)
+    parts = [f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in fields.items()]
+    for key, (name, blob) in files.items():
+        parts.append((f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"; filename="{name}"\r\n'
+                      "Content-Type: application/octet-stream\r\n\r\n").encode() + blob + b"\r\n")
+    parts.append(f"--{boundary}--\r\n".encode())
+    return b"".join(parts), f"multipart/form-data; boundary={boundary}"
+
+
+def run_selftest(url: str) -> list[str]:
+    """Exercise the parts of the app that depend on bundled libraries. Returns a list of failures (empty means ok).
+
+    A missing native library or data file in the frozen build shows up here, before a release is published.
+    """
+    failures: list[str] = []
+
+    def check(name: str, fn) -> None:
+        try:
+            problem = fn()
+        except Exception as exc:  # noqa: BLE001 - any failure is a failed check
+            problem = f"{type(exc).__name__}: {exc}"
+        print(f"  {'ok  ' if not problem else 'FAIL'} {name}" + (f" ({problem})" if problem else ""), flush=True)
+        if problem:
+            failures.append(f"{name}: {problem}")
+
+    def libraries():
+        import importlib
+
+        missing = []
+        for name in ("bcrypt", "cryptography", "PIL", "tree_sitter", "segno", "sqlalchemy", "alembic"):
+            try:
+                importlib.import_module(name)
+            except Exception as exc:  # noqa: BLE001
+                missing.append(f"{name} ({type(exc).__name__})")
+        return "cannot import " + ", ".join(missing) if missing else None
+
+    def front_end():
+        status, page = _http(url, "/")
+        _, script = _http(url, "/stego.js")
+        if status != 200 or "CyberShield" not in str(page):
+            return "home page did not load"
+        return None if "Steganography" in str(script) else "frontend files are missing from the build"
+
+    def health_and_settings():
+        _, health = _http(url, "/api/health")
+        status, settings = _http(url, "/api/settings")
+        if not isinstance(health, dict) or health.get("status") != "ok":
+            return f"health said {health!r}"
+        sections = [x.get("id") for x in settings.get("sections", [])] if isinstance(settings, dict) else []
+        return None if status == 200 and "security" in sections else f"settings returned {status}"
+
+    def password_strength():
+        status, result = _http(url, "/api/password/strength", {"password": "correct horse battery staple 42"})
+        return None if status == 200 and isinstance(result, dict) and "entropy_bits" in result else f"status {status}"
+
+    def code_scanner():
+        status, result = _http(url, "/api/crypto-scan", {"source": "import hashlib\nhashlib.md5(b'x')\n", "filename": "a.py"})
+        if status != 200 or result.get("finding_count", 0) < 1:
+            return f"python scan returned {status}"
+        status, result = _http(url, "/api/crypto-scan", {"source": "const h = require('crypto').createHash('md5');\n", "filename": "a.js"})
+        return None if status == 200 and not result.get("errors") else f"javascript scan returned {status}"
+
+    def key_pair():
+        status, result = _http(url, "/api/pki/keypair", {"algorithm": "ed25519"})
+        return None if status == 200 and "BEGIN" in str(result) else f"status {status}"
+
+    def steganography():
+        from PIL import Image
+
+        pixels = bytes((x * 3 + y * 5 + (x * y) % 7) % 256 for y in range(96) for x in range(96) for _ in range(3))
+        cover = io.BytesIO()
+        Image.frombytes("RGB", (96, 96), pixels).save(cover, "PNG")
+        message = "self-test message"
+        form = _multipart({"message": message, "password": "pw-selftest", "bits": "1"}, {"file": ("cover.png", cover.getvalue())})
+        status, hidden = _http(url, "/api/stego/embed", form=form)
+        if status != 200:
+            return f"hiding returned {status}: {hidden}"
+        form = _multipart({"password": "pw-selftest"}, {"file": ("stego.png", base64.b64decode(hidden["base64"]))})
+        status, shown = _http(url, "/api/stego/extract", form=form)
+        return None if status == 200 and shown.get("text") == message else f"reveal returned {status}"
+
+    for name, fn in (("libraries", libraries), ("front end files", front_end), ("health and settings", health_and_settings),
+                     ("password strength", password_strength), ("code scanner (Python and JavaScript)", code_scanner),
+                     ("key generation", key_pair), ("steganography round trip with a password", steganography)):
+        check(name, fn)
+    return failures
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="CyberShield desktop app")
     ap.add_argument("--browser", action="store_true", help="open in the default browser instead of a native window")
     ap.add_argument("--headless", action="store_true", help="start the API, print the URL and wait (for testing)")
-    ap.add_argument("--selftest", action="store_true", help="start, check /api/health, shut down, exit 0 on success")
+    ap.add_argument("--selftest", action="store_true", help="start, check the app and its bundled libraries, shut down, exit 0 on success")
     args = ap.parse_args(argv)
 
     root = resource_root()
@@ -124,7 +235,12 @@ def main(argv: list[str] | None = None) -> int:
     code = 0
     try:
         if args.selftest:
-            print("selftest ok", url)
+            failures = run_selftest(url)
+            if failures:
+                print("selftest FAILED: " + "; ".join(failures), file=sys.stderr)
+                code = 1
+            else:
+                print("selftest ok", url)
         elif args.headless:
             print(url, flush=True)
             while thread.is_alive():

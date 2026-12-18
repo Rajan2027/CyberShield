@@ -195,3 +195,11 @@ The login throttle is process-local; use a shared store behind multiple workers.
 | The psycopg LGPL-3.0 text is now in the repository and the Windows build copies it, with `LICENSE`, `NOTICE` and `THIRD_PARTY_NOTICES.md`, next to `CyberShield.exe`. | `licenses/`, `build_desktop_windows.bat`, `.github/workflows/desktop-windows.yml` |
 | `build_desktop_windows.bat` zips with `tar`, which avoids the "file is being used by another process" error from `Compress-Archive`. | `build_desktop_windows.bat` |
 | Still open: the origin and licenses of the tools under `backend/vendor/` need the owner's confirmation. | `THIRD_PARTY_NOTICES.md` |
+
+## Release self-test
+
+| Change | Where |
+| --- | --- |
+| `CyberShield.exe --selftest` now checks seven things: the bundled libraries import, the front-end files are present, health and settings answer, password strength, the code scanner on Python and JavaScript (tree-sitter), key generation, and a steganography round trip with a password. A missing library or data file fails the build before a release is published. | `desktop/cybershield_desktop.py` |
+| The workflow prints the app log, because the windowed exe has no console. | `.github/workflows/desktop-windows.yml` |
+| Tests run the self-test end to end and check that it fails loudly when the server is absent. | `backend/tests/test_desktop_launcher.py` |
