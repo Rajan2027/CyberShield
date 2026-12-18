@@ -24,6 +24,17 @@ tar -a -c -f dist\CyberShield-Windows.zip -C dist CyberShield
 if errorlevel 1 goto :error
 echo Built: dist\CyberShield\CyberShield.exe
 echo Share this file: dist\CyberShield-Windows.zip  (unzip anywhere, run CyberShield.exe)
+rem Optional: build the Setup.exe installer when Inno Setup is installed (winget install JRSoftware.InnoSetup).
+set "ISCC=%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
+if not exist "%ISCC%" set "ISCC=%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
+if not exist "%ISCC%" goto :noinstaller
+"%ISCC%" /Qp installer.iss
+if errorlevel 1 goto :error
+echo Installer: dist\CyberShield-Setup.exe  (a Next, Next, Finish setup wizard)
+goto :done
+:noinstaller
+echo Inno Setup not found, so no Setup.exe was made. Install it with: winget install JRSoftware.InnoSetup
+:done
 exit /b 0
 :error
 echo Build failed. Review the error above.

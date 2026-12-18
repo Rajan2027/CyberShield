@@ -203,3 +203,12 @@ The login throttle is process-local; use a shared store behind multiple workers.
 | `CyberShield.exe --selftest` now checks seven things: the bundled libraries import, the front-end files are present, health and settings answer, password strength, the code scanner on Python and JavaScript (tree-sitter), key generation, and a steganography round trip with a password. A missing library or data file fails the build before a release is published. | `desktop/cybershield_desktop.py` |
 | The workflow prints the app log, because the windowed exe has no console. | `.github/workflows/desktop-windows.yml` |
 | Tests run the self-test end to end and check that it fails loudly when the server is absent. | `backend/tests/test_desktop_launcher.py` |
+
+## Windows installer
+
+| Change | Where |
+| --- | --- |
+| `installer.iss` builds `CyberShield-Setup.exe` with Inno Setup: per-user install without an administrator prompt, Start Menu entry, optional desktop shortcut, license page, uninstaller that asks before deleting data. | `installer.iss` |
+| The workflow publishes the zip first, then builds the installer, silently installs it, runs the self-test from the installed folder, uninstalls it and attaches `CyberShield-Setup.exe` to the release. A broken installer turns the run red but never blocks the zip. | `.github/workflows/desktop-windows.yml` |
+| `build_desktop_windows.bat` builds the installer when Inno Setup is present. | `build_desktop_windows.bat` |
+| Not yet run: the installer has not been compiled or run on Windows. The first tag build is its first test. | |

@@ -215,6 +215,10 @@ If the window does not open, check `%LOCALAPPDATA%\CyberShield\cybershield.log`.
 
 Eight guided lessons with per-student exercises and a class progress view for instructors. See [docs/TRAINING.md](docs/TRAINING.md).
 
+## Windows installer
+
+`build_desktop_windows.bat` makes `dist\CyberShield-Windows.zip` (unzip and run `CyberShield.exe`) and, when Inno Setup is installed, `dist\CyberShield-Setup.exe`, a setup wizard that installs for the current user, adds a Start Menu entry and an uninstaller, and keeps your data in `%LOCALAPPDATA%\CyberShield` unless you choose to delete it. Pushing a `v*` tag builds both on GitHub, installs the setup file on the runner, runs the self-test from the installed copy, uninstalls it and attaches both files to the release. The app is not code-signed, so Windows SmartScreen shows a warning the first time: choose More info, then Run anyway.
+
 ## License
 
 CyberShield is proprietary software. Copyright (c) 2026 Rajan Kumar. The terms are in [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party components and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The Windows build ships `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md` and a `licenses` folder next to `CyberShield.exe`.
