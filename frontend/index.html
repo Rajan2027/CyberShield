@@ -46,6 +46,7 @@
     <button class="nav" data-view="attacks"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg> Cryptographic Attack Simulator</button>
     <button class="nav" data-view="pki"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-key"/></svg> Public Key Cryptography Toolkit</button>
     <button class="nav" data-view="stego"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> Steganography Studio</button>
+    <button class="nav" data-view="netscanner"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-server"/></svg> Network Scanner</button>
     <button class="nav" data-view="signatures"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg> Digital Signature &amp; Document Verification</button>
     <button class="nav" data-view="network"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-target"/></svg> Network Security Analyzer</button>
     <button class="nav" data-view="web"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg> Web Security Scanner</button>
@@ -87,6 +88,7 @@
 <li><button class="ov-tool" type="button" data-open="attacks"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg><b>Cryptographic Attack Simulator</b><small>Break weak ciphers and replay padding-oracle and length-extension attacks on toy targets.</small><span class="tool-open">Open</span></button></li>
 <li><button class="ov-tool" type="button" data-open="pki"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-key"/></svg><b>Public Key Cryptography Toolkit</b><small>Generate RSA, EC and Ed25519 keys, inspect fingerprints, encrypt and decrypt short messages.</small><span class="tool-open">Open</span></button></li>
 <li><button class="ov-tool" type="button" data-open="stego"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><b>Steganography Studio</b><small>Hide a message or file in an image, recover it, and test images for hidden data.</small><span class="tool-open">Open</span></button></li>
+<li><button class="ov-tool" type="button" data-open="netscanner"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-server"/></svg><b>Network Scanner</b><small>Authorized host discovery and TCP port scans, saved with history.</small><span class="tool-open">Open</span></button></li>
 <li><button class="ov-tool" type="button" data-open="signatures"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg><b>Digital Signature &amp; Document Verification</b><small>Sign documents and verify signatures with the signer public key.</small><span class="tool-open">Open</span></button></li>
 <li><button class="ov-tool" type="button" data-open="controlplane"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-server"/></svg><b>Authentication &amp; Access Control</b><small>Sign in, manage the team and roles, run signed agent jobs, and verify the tamper-evident audit log.</small><span class="tool-open">Open</span></button></li>
 <li><button class="ov-tool" type="button" data-open="logs"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-lines"/></svg><b>LogSift</b><small>Investigate SSH authentication logs and web access logs for suspicious activity.</small><span class="tool-open">Open</span></button></li>
@@ -184,6 +186,47 @@ api_key = "sk_test_1234567890abcdef"</textarea></label><button class="primary" i
       <div class="notice"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><div><b>Hiding is not encryption</b><p>Anyone who knows to look can read unprotected hidden data, and JPEG compression or a re-upload to most websites destroys it. Add a password for real secrecy, and use this only on data you own.</p></div></div>
     </section>
 
+    <section id="netscanner" class="view">
+      <div class="section-head"><div><div class="eyebrow">Analyze / network</div><h1>Network Scanner</h1><p>Find which hosts answer on a network you are authorized to test, and which TCP ports they expose. Scans run in the background, are saved with their history, and stop when you cancel them.</p></div></div>
+      <article class="panel"><h2 class="panel-title">Scope and limits</h2>
+        <div id="ns-policy" class="result empty" aria-live="polite">Loading the scan rules.</div></article>
+      <article class="panel spaced"><h2 class="panel-title">New scan</h2>
+        <div class="form-grid"><label for="ns-name">Scan name<input id="ns-name" type="text" maxlength="120" autocomplete="off" placeholder="Office network, weekly"></label>
+        <label for="ns-ports">Ports<input id="ns-ports" type="text" maxlength="400" value="top" autocomplete="off" spellcheck="false"><small class="muted">top is 60 common ports. Or write 22,80,443 or 1-1024.</small></label></div>
+        <label for="ns-targets">Targets, one per line<textarea id="ns-targets" rows="4" spellcheck="false" autocomplete="off" placeholder="192.168.1.0/24&#10;10.0.0.15&#10;server.internal.example"></textarea><small class="muted">IP addresses, networks such as 192.168.1.0/24 (at most 1,024 addresses) or host names. A name is looked up once and the scan then uses those addresses.</small></label>
+        <div class="form-grid three"><label for="ns-timeout">Timeout (seconds)<input id="ns-timeout" type="number" min="0.2" max="5" step="0.1" value="1"></label>
+        <label for="ns-rate">Connections per second<input id="ns-rate" type="number" min="1" max="1000" step="1" value="200"></label>
+        <label for="ns-conc">Parallel connections<input id="ns-conc" type="number" min="1" max="128" step="1" value="64"></label></div>
+        <div class="form-grid"><label for="ns-discovery">Host discovery<select id="ns-discovery"><option value="auto">Find responding hosts first (recommended for networks)</option><option value="skip">Skip it and scan every address</option></select></label>
+        <label class="checkline"><input id="ns-store-closed" type="checkbox"> Save closed and filtered ports one by one. Without this they are counted per host.</label></div>
+        <fieldset class="choice-group"><legend>Authorization</legend>
+          <div class="form-grid"><label for="ns-auth-by">Authorized by (your name)<input id="ns-auth-by" type="text" maxlength="120" autocomplete="name"></label>
+          <label for="ns-auth-ref">Reference (ticket or contract, optional)<input id="ns-auth-ref" type="text" maxlength="200" autocomplete="off"></label></div>
+          <label class="checkline"><input id="ns-auth-confirm" type="checkbox"> <span id="ns-auth-text">I own these systems or have written permission to scan them.</span></label></fieldset>
+        <div class="button-row"><button class="secondary" id="ns-check" type="button">Check scope</button><button class="primary" id="ns-start" type="button">Start scan</button></div>
+        <div id="ns-check-result" class="result empty" aria-live="polite">The check shows how many addresses and ports the scan covers, and refuses anything outside the rules above.</div></article>
+      <article class="panel spaced"><h2 class="panel-title">Scans</h2>
+        <div class="button-row"><button class="secondary" id="ns-refresh" type="button">Refresh</button></div>
+        <div id="ns-scans" class="result empty" aria-live="polite">No scans yet.</div></article>
+      <article class="panel spaced" id="ns-detail" hidden><h2 class="panel-title" id="ns-detail-title">Scan</h2>
+        <div id="ns-detail-status" aria-live="polite"></div>
+        <progress id="ns-progress" class="progress-meter" max="1" aria-labelledby="ns-progress-label"></progress>
+        <p id="ns-progress-label" class="muted"></p>
+        <div id="ns-detail-facts"></div>
+        <div class="button-row"><button class="secondary" id="ns-cancel" type="button">Cancel scan</button></div>
+        <h3 class="spaced-top">Hosts</h3>
+        <p class="muted" id="ns-results-note">Results are saved when the scan ends.</p>
+        <div id="ns-hosts" class="result empty">No hosts yet.</div>
+        <h3 class="spaced-top">Ports</h3>
+        <div class="form-grid three"><label for="ns-f-state">State<select id="ns-f-state"><option value="">All saved ports</option><option value="open">Open</option><option value="closed">Closed</option><option value="filtered">Filtered</option><option value="unknown">Unknown</option><option value="unreachable">Unreachable</option></select></label>
+        <label for="ns-f-ip">Host address<input id="ns-f-ip" type="text" maxlength="45" autocomplete="off" spellcheck="false"></label>
+        <label for="ns-f-port">Port<input id="ns-f-port" type="number" min="1" max="65535"></label></div>
+        <button class="secondary" id="ns-f-apply" type="button">Apply filters</button>
+        <div id="ns-ports-table" class="result empty spaced-top" aria-live="polite">No ports yet.</div>
+        <div class="button-row"><button class="secondary" id="ns-prev" type="button">Previous</button><button class="secondary" id="ns-next" type="button">Next</button></div></article>
+      <div class="notice"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><div><b>What the states mean</b><p>Open: the connection completed. Closed: the host refused it, so it is there and nothing listens on that port. Filtered: no answer, which usually means a firewall drops the packets but can also mean the host is down. Unreachable: the network said the host cannot be reached. Unknown: the connection failed for another reason. A banner is text the service announced. It is not a verified software version.</p></div></div>
+    </section>
+
     <section id="signatures" class="view">
       <div class="section-head"><div><div class="eyebrow">Analyze / signatures</div><h1>Digital Signature &amp; Document Verification</h1><p>Sign a document or text with a private key, and verify a signature with the matching public key. A valid signature shows the document has not changed since it was signed by that key.</p></div></div>
       <article class="panel"><h2 class="panel-title">Sign a document</h2><label for="sig-priv">Your private key (PEM)<textarea id="sig-priv" rows="5" spellcheck="false" autocomplete="off" placeholder="-----BEGIN PRIVATE KEY-----"></textarea></label><label for="sig-pass">Passphrase (if the key is encrypted)<input id="sig-pass" type="password" autocomplete="off" autocomplete="off"></label><label for="sig-file">Document file<input id="sig-file" type="file"></label><label for="sig-text">Or text to sign<textarea id="sig-text" rows="3" spellcheck="false" autocomplete="off" placeholder=""></textarea></label><button class="primary" id="sig-sign" type="button">Sign</button><div id="sig-sign-result" class="result empty" aria-live="polite">The signature appears here. Send it with the document.</div></article>
@@ -221,6 +264,7 @@ api_key = "sk_test_1234567890abcdef"</textarea></label><button class="primary" i
 <button class="module-card" data-open="attacks" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg><b>Cryptographic Attack Simulator</b><small>Break weak ciphers and replay padding-oracle and length-extension attacks on toy targets.</small></button>
 <button class="module-card" data-open="pki" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-key"/></svg><b>Public Key Cryptography Toolkit</b><small>Generate RSA, EC and Ed25519 keys, inspect fingerprints, encrypt and decrypt short messages.</small></button>
 <button class="module-card" data-open="stego" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><b>Steganography Studio</b><small>Hide a message or file in an image, recover it, and test images for hidden data.</small></button>
+<button class="module-card" data-open="netscanner" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-server"/></svg><b>Network Scanner</b><small>Authorized host discovery and TCP port scans, saved with history.</small></button>
 <button class="module-card" data-open="signatures" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg><b>Digital Signature &amp; Document Verification</b><small>Sign documents and verify signatures with the signer public key.</small></button>
 <button class="module-card" data-open="controlplane" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-server"/></svg><b>Authentication &amp; Access Control</b><small>Sign in, manage the team and roles, run signed agent jobs, and verify the tamper-evident audit log.</small></button>
 <button class="module-card" data-open="logs" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-lines"/></svg><b>LogSift</b><small>SSH authentication and web access log investigation.</small></button>
@@ -329,5 +373,5 @@ api_key = "sk_test_1234567890abcdef"</textarea></label><button class="primary" i
   </form>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div><script src="/app.js"></script><script src="/controlplane.js"></script><script src="/settings.js"></script><script src="/cryptolib.js"></script>
-<script src="/webcheck.js"></script><script src="/report.js"></script><script src="/pki.js"></script><script src="/stego.js"></script><script src="/lessons.js"></script><script src="/signin.js"></script>
+<script src="/webcheck.js"></script><script src="/report.js"></script><script src="/pki.js"></script><script src="/stego.js"></script><script src="/netscanner.js"></script><script src="/lessons.js"></script><script src="/signin.js"></script>
 </body></html>

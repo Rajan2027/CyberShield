@@ -212,3 +212,17 @@ The login throttle is process-local; use a shared store behind multiple workers.
 | The workflow publishes the zip first, then builds the installer, silently installs it, runs the self-test from the installed folder, uninstalls it and attaches `CyberShield-Setup.exe` to the release. A broken installer turns the run red but never blocks the zip. | `.github/workflows/desktop-windows.yml` |
 | `build_desktop_windows.bat` builds the installer when Inno Setup is present. | `build_desktop_windows.bat` |
 | Not yet run: the installer has not been compiled or run on Windows. The first tag build is its first test. | |
+
+## Network Scanner, phase 1
+
+| Change | Where |
+| --- | --- |
+| New module for authorized host discovery and TCP port scanning. Scope is enforced on the server: link-local, metadata, multicast, reserved and (by default) loopback addresses are refused, public addresses need an approved range, and production scans nothing until ranges are approved. | `backend/network_scanner/security.py` |
+| Engine with five port states, a rate limit, cancel and a time limit. Banners are read passively and reduced to printable ASCII. | `backend/network_scanner/engine.py` |
+| Background worker, scan state machine, progress saving, restart recovery and retention. | `backend/network_scanner/worker.py`, `models.py` |
+| API under `/api/network`, with roles, organization isolation, quotas and an audit trail. | `backend/routes/network_scanner.py` |
+| Migration `20261219_10` creates five tables. | `backend/control_plane/migrations/versions/` |
+| Network Scanner page with scope display, a scope check, live progress, history, host and port tables. | `frontend/netscanner.js`, `index.html` |
+| Settings page shows the scanner scope and limits. | `backend/routes/platform.py` |
+| 142 tests: scope rules, SSRF and injection attempts, engine states against real sockets, cancel (direct and through the database), quotas, roles and tenant isolation. | `backend/tests/test_network_scanner_*.py` |
+| Not built yet: TLS analysis, findings and risk scores, asset inventory, comparison, reports, schedules. See `docs/NETWORK_SCANNER.md`. | |

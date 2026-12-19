@@ -22,7 +22,7 @@ from fastapi.staticfiles import StaticFiles
 
 from backend import metrics
 from backend.control_plane import account_links, agents, audit_chain, identity, learning, totp
-from backend.routes import VENDOR_DIR, codescan, cryptolab, labs, logsift, netscan, password, phishnet, pki, platform, steganography, trafficwatch
+from backend.routes import VENDOR_DIR, codescan, cryptolab, labs, logsift, netscan, network_scanner, password, phishnet, pki, platform, steganography, trafficwatch
 
 APP_VERSION = "1.0.0"
 BASE_DIR = Path(__file__).resolve().parents[1]
@@ -42,6 +42,7 @@ MODULES = [
     {"id": "ctfset", "name": "CTF Arena", "path": "/api/ctf/challenges", "summary": "Challenge briefs and downloadable assets"},
     {"id": "logsift", "name": "LogSift", "path": "/api/logsift", "summary": "SSH authentication and web access log analysis"},
     {"id": "netscan", "name": "Network Security Analyzer", "path": "/api/netscan", "summary": "Authorized, bounded TCP connect scans"},
+    {"id": "network-scanner", "name": "Network Scanner", "path": "/api/network/policy", "summary": "Authorized host discovery and TCP port scans with saved history"},
     {"id": "phishnet", "name": "PhishNet", "path": "/api/phishnet", "summary": "Offline .eml phishing triage"},
     {"id": "trafficwatch", "name": "Traffic Intelligence", "path": "/api/trafficwatch", "summary": "Offline PCAP parsing and detections"},
     {"id": "stego", "name": "Steganography Studio", "path": "/api/stego", "summary": "Hide files in images, recover them and test images for hidden data"},
@@ -138,7 +139,7 @@ async def harden_and_observe(request: Request, call_next):
 # ---------------------------------------------------------------- routers
 for _module in (identity, account_links, totp, agents, audit_chain, learning):
     app.include_router(_module.router)
-for _module in (password, cryptolab, codescan, pki, logsift, netscan, phishnet, trafficwatch, labs, platform, steganography):
+for _module in (password, cryptolab, codescan, pki, logsift, netscan, network_scanner, phishnet, trafficwatch, labs, platform, steganography):
     app.include_router(_module.router)
 
 # Every model module is imported above; only now can the development schema include all tables.

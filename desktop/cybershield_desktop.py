@@ -203,9 +203,26 @@ def run_selftest(url: str) -> list[str]:
         status, shown = _http(url, "/api/stego/extract", form=form)
         return None if status == 200 and shown.get("text") == message else f"reveal returned {status}"
 
+    def network_scanner():
+        status, policy = _http(url, "/api/network/policy")
+        if status != 200 or not isinstance(policy, dict) or policy.get("mode") not in {"private-networks", "allowlist", "locked"}:
+            return f"policy returned {status}"
+        status, bad = _http(url, "/api/network/targets/validate", {"targets": ["169.254.169.254"]})
+        if status != 200 or bad.get("ok") is not False:
+            return "the cloud metadata address was not refused"
+        status, good = _http(url, "/api/network/targets/validate", {"targets": ["10.0.0.0/30"], "ports": "22,80"})
+        if status != 200 or good.get("ok") is not True or good.get("addresses") != 2:
+            return f"a private network was not accepted: {good!r}"
+        status, scans = _http(url, "/api/network/scans")  # reads the scan tables, so a missing table shows up here
+        if status != 200 or not isinstance(scans, dict) or "items" not in scans:
+            return f"scan list returned {status}"
+        _, script = _http(url, "/netscanner.js")
+        return None if script else "netscanner.js is missing from the build"
+
     for name, fn in (("libraries", libraries), ("front end files", front_end), ("health and settings", health_and_settings),
                      ("password strength", password_strength), ("code scanner (Python and JavaScript)", code_scanner),
-                     ("key generation", key_pair), ("steganography round trip with a password", steganography)):
+                     ("key generation", key_pair), ("steganography round trip with a password", steganography),
+                     ("network scanner scope rules and tables", network_scanner)):
         check(name, fn)
     return failures
 

@@ -6,7 +6,7 @@ client = TestClient(app)
 def test_health_and_dashboard():
     assert client.get('/api/health').status_code == 200
     data = client.get('/api/dashboard').json()
-    assert len(data['modules']) == 10
+    assert len(data['modules']) == 11
 
 def test_password_and_crypto_endpoints():
     assert client.post('/api/password/strength', json={'password':'sample-password-2026'}).status_code == 200

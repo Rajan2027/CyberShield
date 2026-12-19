@@ -353,3 +353,13 @@ pre.result { font-family: var(--mono); font-size: var(--fs-meta); }
 .stego-preview { display: block; max-width: 100%; height: auto; margin-top: var(--s3); border: 1px solid var(--line); border-radius: var(--r-sm); }
 .stego-preview.pixels { image-rendering: pixelated; }
 .stego-text { margin-top: var(--s3); white-space: pre-wrap; word-break: break-word; }
+
+/* Network Scanner */
+.ns-scope-list { margin: var(--s2) 0 0; padding-left: var(--s5); }
+.ns-state { display: inline-block; padding: 0 var(--s2); border: 1px solid currentColor; border-radius: var(--r-xs); font-size: var(--fs-meta); font-weight: 600; }
+.ns-state.open { color: var(--ok); }
+.ns-state.filtered, .ns-state.unknown, .ns-state.unreachable { color: var(--warn); }
+.ns-banner { font-family: var(--mono); overflow-wrap: anywhere; }
+.ns-page-note { margin: var(--s2) 0 0; color: var(--muted); }
+#ns-detail[hidden] { display: none; }
+.cp-table td.ns-short, .cp-table th.ns-short { white-space: nowrap; }
