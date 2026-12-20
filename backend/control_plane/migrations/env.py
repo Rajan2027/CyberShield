@@ -12,6 +12,7 @@ import backend.control_plane.audit_chain  # noqa: F401
 import backend.control_plane.learning  # noqa: F401
 import backend.control_plane.totp  # noqa: F401
 import backend.network_scanner.models  # noqa: F401
+import backend.stego_forensics.models  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

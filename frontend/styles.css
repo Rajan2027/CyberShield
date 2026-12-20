@@ -363,3 +363,25 @@ pre.result { font-family: var(--mono); font-size: var(--fs-meta); }
 .ns-page-note { margin: var(--s2) 0 0; color: var(--muted); }
 #ns-detail[hidden] { display: none; }
 .cp-table td.ns-short, .cp-table th.ns-short { white-space: nowrap; }
+
+/* Steganography Analyzer */
+.verdict.warn { color: var(--warn); background: var(--warn-soft); border-color: var(--warn); }
+.fx-drop { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); margin-bottom: var(--s4); padding: var(--s5); border: 2px dashed var(--line); border-radius: var(--r-md); background: var(--sunken); cursor: pointer; }
+.fx-drop.dragging { border-color: var(--accent); background: var(--accent-soft); }
+.fx-drop input[type="file"] { max-width: 100%; margin-top: var(--s2); }
+.fx-tabs { display: flex; flex-wrap: wrap; gap: var(--s1); margin: var(--s4) 0 var(--s3); border-bottom: 1px solid var(--line); }
+.fx-tab { min-height: var(--target); padding: 0 var(--s4); border: 1px solid transparent; border-bottom: 0; border-radius: var(--r-md) var(--r-md) 0 0; background: transparent; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.fx-tab:hover { background: var(--accent-soft); }
+.fx-tab[aria-selected="true"] { margin-bottom: -1px; border-color: var(--line); border-bottom: 1px solid var(--paper); background: var(--paper); color: var(--accent); }
+.fx-tabpanel { padding-top: var(--s3); }
+.fx-finding { margin-bottom: var(--s4); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--paper); }
+.fx-finding h3 { margin: 0 0 var(--s2); }
+.fx-finding details { margin: var(--s3) 0; }
+.fx-finding summary { display: flex; align-items: center; min-height: var(--target); font-weight: 600; cursor: pointer; }
+.fx-hash, .fx-bytes { font-family: var(--mono); overflow-wrap: anywhere; }
+.fx-bytes { white-space: nowrap; }
+.fx-chart { display: block; width: 100%; height: 7rem; margin: var(--s2) 0; border: 1px solid var(--line); background: var(--paper); }
+.fx-bar { fill: var(--accent); }
+.fx-confirm { margin: var(--s3) 0; padding: var(--s4); border: 1px solid var(--bad); border-radius: var(--r-md); }
+.fx-outcomes, .fx-notes { margin: var(--s2) 0 0; padding-left: var(--s5); }
+.cp-table td.fx-wide, .cp-table th.fx-wide { min-width: 9rem; overflow-wrap: anywhere; }

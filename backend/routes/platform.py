@@ -16,6 +16,8 @@ from backend import stego
 from backend.agent import policy
 from backend.control_plane import identity
 from backend.network_scanner import security as scan_security
+from backend.stego_forensics import storage as forensic_storage
+from backend.stego_forensics import worker as forensic_worker
 from backend.routes import cryptolab, labs, netscan, password
 from backend.routes.common import MAX_TEXT_BYTES, MAX_UPLOAD_BYTES, MAX_ZIP_FILES
 
@@ -111,6 +113,9 @@ def _limits() -> list[dict]:
         _row("Network Scanner size of one scan", f"{scan_security.MAX_HOSTS_PER_SCAN:,} addresses, {scan_security.MAX_PORTS_PER_SCAN:,} ports"),
         _row("Network Scanner connection attempts", f"{scan_security.MAX_PROBES_PER_SCAN:,} per scan"),
         _row("Network Scanner scans at once", f"{scan_security.MAX_ACTIVE_SCANS_PER_ORG} per organization"),
+        _row("Steganography Analyzer file size", f"{forensic_storage.max_upload_bytes() // (1024 * 1024)} MB per file"),
+        _row("Steganography Analyzer retention", f"{forensic_worker.retention_days()} days, then files are erased"),
+        _row("Steganography Analyzer time per file", f"{forensic_worker.analysis_seconds():g} seconds"),
     ]
 
 
@@ -130,8 +135,15 @@ def _features() -> list[dict]:
     except scan_security.ScopeError:
         scope_row = _row("Network Scanner scope", "Misconfigured: scanning is stopped", "warn",
                          hint="The approved or blocked range list contains an entry that is not a valid network.")
+    try:
+        forensic_storage._key()
+        forensic_row = _row("Steganography Analyzer storage", "Encrypted storage is ready", "ok")
+    except forensic_storage.StorageUnavailable:
+        forensic_row = _row("Steganography Analyzer storage", "Not ready: no encryption key", "warn",
+                            hint="Set CYBERSHIELD_FORENSICS_KEY (32 random bytes, base64) before uploads can be stored in production.")
     return [
         scope_row,
+        forensic_row,
         _row("Cryptography Lab techniques", str(technique_count)),
         _row("Vulnerable labs mounted", ", ".join(main.MOUNTED_LABS) or "None", "ok" if not main.MOUNTED_LABS else "warn",
              hint="CTFSet and VulnLab are catalogued only; they are never started by this server." if not labs.MOUNTED_LABS else None),

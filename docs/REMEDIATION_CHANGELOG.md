@@ -226,3 +226,24 @@ The login throttle is process-local; use a shared store behind multiple workers.
 | Settings page shows the scanner scope and limits. | `backend/routes/platform.py` |
 | 142 tests: scope rules, SSRF and injection attempts, engine states against real sockets, cancel (direct and through the database), quotas, roles and tenant isolation. | `backend/tests/test_network_scanner_*.py` |
 | Not built yet: TLS analysis, findings and risk scores, asset inventory, comparison, reports, schedules. See `docs/NETWORK_SCANNER.md`. | |
+
+## Steganography Analyzer, phase 1
+
+| Change | Where |
+| --- | --- |
+| New module that inspects PNG, JPEG, BMP, TIFF, WAV, MP3, FLAC, MP4, AVI and PDF files for appended, embedded and out-of-place data. It inspects only; the Steganography Studio still hides and reveals. | `backend/stego_forensics/` |
+| Structure readers for all ten formats. Every loop is bounded and checks a deadline, and text from files is cleaned before display. | `parsers_image.py`, `parsers_media.py`, `parsers_pdf.py` |
+| Validated signature carving. A signature alone is never reported, and hits inside compressed data are down-weighted. Nothing is extracted. | `carving.py` |
+| Risk class with its arithmetic shown. Entropy is never a finding. Results never call a file clean. | `risk.py`, `entropy.py` |
+| Files are stored encrypted (AES-256-GCM) under generated names, bound to their organization and id. Production needs `CYBERSHIELD_FORENSICS_KEY`. | `storage.py` |
+| Analysis runs in a separate process that gets only the bytes, with a time limit, cancel, and a memory limit on Linux and macOS. | `isolation.py`, `runner.py` |
+| Background worker, restart recovery, retention purge, quotas and an audit trail. | `worker.py`, `models.py` |
+| API under `/api/forensics`, with roles (viewers never read raw bytes), organization isolation and cases with notes. | `backend/routes/forensics.py` |
+| Shared tenant context extracted so both the scanner and the analyzer use the same rules. | `backend/routes/tenant_context.py` |
+| Migration `20261219_11` creates six tables. | `backend/control_plane/migrations/versions/` |
+| Analyzer page with upload progress, accessible tabs, findings with limits, structure and entropy chart, embedded content, hex viewer, search and cases. | `frontend/forensics.js`, `index.html` |
+| Desktop app: the packaged exe runs the analysis process itself, and the self-test now proves it end to end. | `desktop/cybershield_desktop.py` |
+| Settings page shows the analyzer limits and warns when the encryption key is missing. | `backend/routes/platform.py` |
+| Search wildcards (`%`, `_`) are searched literally and no longer match every file. Found by a test. | `backend/routes/forensics.py` |
+| 131 tests: ground-truth samples for every format, no findings on clean samples, 25 random-noise images with no false hits, fuzzing of every parser, hostile headers and a compression bomb, tamper and path tests for storage, real process isolation (kill, cancel, secrets, runaway output), roles, tenant isolation, quotas, retention and failure paths. | `backend/tests/test_forensics_*.py` |
+| Not built yet: pixel and sample analysis, audio spectrograms, PDF object parsing, video frames, extraction, comparison and reports. See `docs/STEGANOGRAPHY_ANALYZER.md`. | |

@@ -59,6 +59,7 @@ def configure_environment(home: Path) -> None:
     Secrets are generated once per user and the database lives in the user's data folder."""
     os.environ["CYBERSHIELD_ENV"] = "development"
     os.environ["CYBERSHIELD_DATABASE_URL"] = "sqlite:///" + (home / "cybershield.db").as_posix()
+    os.environ.setdefault("CYBERSHIELD_FORENSICS_DIR", str(home / "forensics"))
     os.environ["CYBERSHIELD_AUTH_SECRET"] = _secret_file(home, "auth.secret", lambda: secrets.token_urlsafe(48))
     os.environ["CYBERSHIELD_AGENT_SIGNING_KEY"] = _secret_file(
         home, "agent-signing.key", lambda: base64.urlsafe_b64encode(secrets.token_bytes(32)).decode().rstrip("="))
@@ -219,15 +220,53 @@ def run_selftest(url: str) -> list[str]:
         _, script = _http(url, "/netscanner.js")
         return None if script else "netscanner.js is missing from the build"
 
+    def forensic_analyzer():
+        import time
+
+        from PIL import Image
+
+        pixels = bytes((x * 5 + y * 3) % 256 for y in range(48) for x in range(48) for _ in range(3))
+        image = io.BytesIO()
+        Image.frombytes("RGB", (48, 48), pixels).save(image, "PNG")
+        clean_length = len(image.getvalue())
+        sample = image.getvalue() + b"SELFTEST-APPENDED-" * 8
+        status, policy = _http(url, "/api/forensics/policy")
+        if status != 200 or not policy.get("storage_ready"):
+            return f"policy returned {status}: {policy!r}"
+        form = _multipart({"analyze": "true"}, {"file": ("selftest.png", sample)})
+        status, item = _http(url, "/api/forensics/files", form=form)
+        if status != 201:
+            return f"upload returned {status}: {item!r}"
+        file_id = item["id"]
+        detail = {}
+        for _ in range(120):  # the analysis runs in a separate process, which is what this check proves works in the build
+            _, detail = _http(url, f"/api/forensics/files/{file_id}")
+            if detail.get("status") in {"analyzed", "failed", "cancelled"}:
+                break
+            time.sleep(0.5)
+        if detail.get("status") != "analyzed":
+            return f"analysis ended as {detail.get('status')}: {detail.get('error')}"
+        _, found = _http(url, f"/api/forensics/files/{file_id}/findings")
+        hits = [f for f in found.get("items", []) if f["code"] == "png.trailing_data"]
+        if not hits or hits[0]["offset"] != clean_length:
+            return f"appended data was not found at offset {clean_length}: {found!r}"
+        _, script = _http(url, "/forensics.js")
+        return None if script else "forensics.js is missing from the build"
+
     for name, fn in (("libraries", libraries), ("front end files", front_end), ("health and settings", health_and_settings),
                      ("password strength", password_strength), ("code scanner (Python and JavaScript)", code_scanner),
                      ("key generation", key_pair), ("steganography round trip with a password", steganography),
-                     ("network scanner scope rules and tables", network_scanner)):
+                     ("network scanner scope rules and tables", network_scanner),
+                     ("steganography analyzer in an isolated process", forensic_analyzer)):
         check(name, fn)
     return failures
 
 
 def main(argv: list[str] | None = None) -> int:
+    raw = sys.argv[1:] if argv is None else argv
+    if raw[:1] == ["--forensics-runner"]:  # the analyzer's isolated worker process: no window, no server, no database
+        from backend.stego_forensics import runner
+        return runner.main()
     ap = argparse.ArgumentParser(description="CyberShield desktop app")
     ap.add_argument("--browser", action="store_true", help="open in the default browser instead of a native window")
     ap.add_argument("--headless", action="store_true", help="start the API, print the URL and wait (for testing)")

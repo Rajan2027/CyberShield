@@ -5,7 +5,7 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_all
 
 root = Path(SPECPATH).parent
-datas, binaries, hidden = [], [], ["webview"]
+datas, binaries, hidden = [], [], ["webview", "backend.stego_forensics.runner", "backend.stego_forensics.analyze"]
 for pkg in ["fastapi", "starlette", "pydantic", "pydantic_core", "uvicorn", "sqlalchemy", "alembic", "mako",
             "cryptography", "bcrypt", "PIL", "multipart", "python_multipart", "psycopg", "dotenv", "keyring", "httpx", "anyio", "h11", "click",
             "tree_sitter", "tree_sitter_java", "tree_sitter_javascript", "tree_sitter_typescript", "segno"]:

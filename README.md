@@ -1,8 +1,8 @@
 # CyberShield — Local Security Research Workspace
 
-CyberShield combines twelve educational security tools behind a local FastAPI API and a static HTML/CSS/JavaScript frontend. The original module sources, tests, sample data and challenge materials remain under `backend/vendor/`.
+CyberShield combines thirteen educational security tools behind a local FastAPI API and a static HTML/CSS/JavaScript frontend. The original module sources, tests, sample data and challenge materials remain under `backend/vendor/`.
 
-## Main menu: twelve security modules
+## Main menu: thirteen security modules
 
 | Menu entry | What it covers |
 | --- | --- |
@@ -13,6 +13,7 @@ CyberShield combines twelve educational security tools behind a local FastAPI AP
 | Public Key Cryptography Toolkit | RSA, EC P-256 and Ed25519 key generation, key inspection and fingerprints, RSA-OAEP encrypt and decrypt |
 | Steganography Studio | Hide a message or file in a PNG or BMP image (optional AES-256-GCM password), recover it, and test an image for hidden data with a chi-square pairs test and a low-bit view |
 | Network Scanner | Authorized host discovery and TCP port scans that run in the background and are saved per organization. The server enforces the scan scope. See `docs/NETWORK_SCANNER.md`. |
+| Steganography Analyzer | Forensic inspection of images, audio, video and PDFs for appended, embedded and out-of-place data. Files are stored encrypted and analyzed in a separate process, and nothing uploaded is ever run. Nothing found is never reported as clean. See `docs/STEGANOGRAPHY_ANALYZER.md`. |
 | Digital Signature & Document Verification | Sign and verify documents (RSA-PSS, ECDSA, Ed25519) with a clear valid or invalid verdict |
 | Network Security Analyzer | Authorized, bounded TCP connect scans |
 | Web Security Scanner | Passive header, cookie, TLS and certificate check |

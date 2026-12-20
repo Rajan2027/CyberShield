@@ -45,7 +45,8 @@
     <button class="nav" data-view="password"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-key"/></svg> Password Security Analyzer</button>
     <button class="nav" data-view="attacks"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg> Cryptographic Attack Simulator</button>
     <button class="nav" data-view="pki"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-key"/></svg> Public Key Cryptography Toolkit</button>
-    <button class="nav" data-view="stego"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> Steganography Studio</button>
+    <button class="nav" data-view="stego"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-image"/></svg> Steganography: hide and reveal</button>
+    <button class="nav" data-view="forensics"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-target"/></svg> Steganography Analyzer</button>
     <button class="nav" data-view="netscanner"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-server"/></svg> Network Scanner</button>
     <button class="nav" data-view="signatures"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg> Digital Signature &amp; Document Verification</button>
     <button class="nav" data-view="network"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-target"/></svg> Network Security Analyzer</button>
@@ -87,7 +88,8 @@
           <li><button class="ov-tool" type="button" data-open="hashing"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-lines"/></svg><b>Hash Generator &amp; Integrity Checker</b><small>Hash text or files, check a download against its published checksum, compare two files.</small><span class="tool-open">Open</span></button></li>
 <li><button class="ov-tool" type="button" data-open="attacks"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg><b>Cryptographic Attack Simulator</b><small>Break weak ciphers and replay padding-oracle and length-extension attacks on toy targets.</small><span class="tool-open">Open</span></button></li>
 <li><button class="ov-tool" type="button" data-open="pki"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-key"/></svg><b>Public Key Cryptography Toolkit</b><small>Generate RSA, EC and Ed25519 keys, inspect fingerprints, encrypt and decrypt short messages.</small><span class="tool-open">Open</span></button></li>
-<li><button class="ov-tool" type="button" data-open="stego"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><b>Steganography Studio</b><small>Hide a message or file in an image, recover it, and test images for hidden data.</small><span class="tool-open">Open</span></button></li>
+<li><button class="ov-tool" type="button" data-open="stego"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><b>Steganography: hide and reveal</b><small>Hide a message or file in an image, recover it, and test images for hidden data.</small><span class="tool-open">Open</span></button></li>
+<li><button class="ov-tool" type="button" data-open="forensics"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-target"/></svg><b>Steganography Analyzer</b><small>Find appended, embedded and out-of-place data in images, audio, video and PDFs.</small><span class="tool-open">Open</span></button></li>
 <li><button class="ov-tool" type="button" data-open="netscanner"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-server"/></svg><b>Network Scanner</b><small>Authorized host discovery and TCP port scans, saved with history.</small><span class="tool-open">Open</span></button></li>
 <li><button class="ov-tool" type="button" data-open="signatures"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg><b>Digital Signature &amp; Document Verification</b><small>Sign documents and verify signatures with the signer public key.</small><span class="tool-open">Open</span></button></li>
 <li><button class="ov-tool" type="button" data-open="controlplane"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-server"/></svg><b>Authentication &amp; Access Control</b><small>Sign in, manage the team and roles, run signed agent jobs, and verify the tamper-evident audit log.</small><span class="tool-open">Open</span></button></li>
@@ -226,6 +228,74 @@ api_key = "sk_test_1234567890abcdef"</textarea></label><button class="primary" i
         <div class="button-row"><button class="secondary" id="ns-prev" type="button">Previous</button><button class="secondary" id="ns-next" type="button">Next</button></div></article>
       <div class="notice"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><div><b>What the states mean</b><p>Open: the connection completed. Closed: the host refused it, so it is there and nothing listens on that port. Filtered: no answer, which usually means a firewall drops the packets but can also mean the host is down. Unreachable: the network said the host cannot be reached. Unknown: the connection failed for another reason. A banner is text the service announced. It is not a verified software version.</p></div></div>
     </section>
+    <section id="forensics" class="view">
+      <div class="section-head"><div><div class="eyebrow">Analyze / files</div><h1>Steganography Analyzer</h1><p>Inspect images, audio, video and PDF files for data that is appended, embedded or out of place. Files are stored encrypted, analyzed in a separate process and never opened or run by the server.</p></div></div>
+      <article class="panel"><h2 class="panel-title">What this checks</h2>
+        <div id="fx-policy" class="result empty" aria-live="polite">Loading the analyzer rules.</div></article>
+      <article class="panel spaced"><h2 class="panel-title">Overview</h2>
+        <div id="fx-stats" class="result empty" aria-live="polite">Loading.</div></article>
+      <article class="panel spaced"><h2 class="panel-title">Upload files</h2>
+        <label id="fx-drop" class="fx-drop" for="fx-file"><b>Choose files or drop them here</b><small class="muted" id="fx-drop-note">PNG, JPEG, BMP, TIFF, WAV, MP3, FLAC, MP4, AVI and PDF.</small>
+          <input id="fx-file" type="file" multiple accept=".png,.jpg,.jpeg,.jpe,.jfif,.bmp,.tif,.tiff,.wav,.mp3,.flac,.mp4,.m4v,.m4a,.mov,.avi,.pdf"></label>
+        <div class="form-grid"><label for="fx-upload-case">Add to case (optional)<select id="fx-upload-case"><option value="">No case</option></select></label>
+        <label class="checkline"><input id="fx-auto" type="checkbox" checked> Start the analysis as soon as the upload finishes.</label></div>
+        <p class="muted">The type is read from the file content, not its name. Files stay on this server, are never sent to an outside service, and are deleted after the retention period.</p>
+        <div class="button-row"><button class="primary" id="fx-upload" type="button">Upload</button></div>
+        <progress id="fx-upload-progress" class="progress-meter" max="1" value="0" aria-label="Upload progress" hidden></progress>
+        <div id="fx-upload-result" class="result empty" aria-live="polite">No upload yet.</div></article>
+      <article class="panel spaced"><h2 class="panel-title">Files</h2>
+        <div class="form-grid"><label for="fx-q">Name or hash<input id="fx-q" type="search" maxlength="100" autocomplete="off" spellcheck="false"></label>
+        <label for="fx-f-status">Status<select id="fx-f-status"><option value="">Any</option><option value="uploaded">Uploaded</option><option value="queued">Waiting</option><option value="analyzing">Analyzing</option><option value="analyzed">Analyzed</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select></label></div>
+        <div class="form-grid"><label for="fx-f-category">Kind<select id="fx-f-category"><option value="">Any</option><option value="image">Image</option><option value="audio">Audio</option><option value="video">Video</option><option value="doc">Document</option></select></label>
+        <label for="fx-f-risk">Risk<select id="fx-f-risk"><option value="">Any</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="informational">Nothing stood out</option><option value="inconclusive">Inconclusive</option></select></label></div>
+        <div class="button-row"><button class="secondary" id="fx-apply" type="button">Apply filters</button><button class="secondary" id="fx-refresh" type="button">Refresh</button></div>
+        <div id="fx-files" class="result empty" aria-live="polite">No files yet.</div>
+        <div class="button-row"><button class="secondary" id="fx-prev" type="button">Previous</button><button class="secondary" id="fx-next" type="button">Next</button></div></article>
+      <article class="panel spaced" id="fx-detail" hidden><h2 class="panel-title" id="fx-detail-title" tabindex="-1">File</h2>
+        <div id="fx-detail-status" aria-live="polite"></div>
+        <div class="fx-tabs" role="tablist" aria-label="Analysis results">
+          <button type="button" role="tab" id="fx-tab-overview" class="fx-tab" aria-selected="true" aria-controls="fx-panel-overview" data-tab="overview">Summary</button>
+          <button type="button" role="tab" id="fx-tab-findings" class="fx-tab" aria-selected="false" aria-controls="fx-panel-findings" tabindex="-1" data-tab="findings">Findings</button>
+          <button type="button" role="tab" id="fx-tab-metadata" class="fx-tab" aria-selected="false" aria-controls="fx-panel-metadata" tabindex="-1" data-tab="metadata">Metadata</button>
+          <button type="button" role="tab" id="fx-tab-structure" class="fx-tab" aria-selected="false" aria-controls="fx-panel-structure" tabindex="-1" data-tab="structure">Structure</button>
+          <button type="button" role="tab" id="fx-tab-embedded" class="fx-tab" aria-selected="false" aria-controls="fx-panel-embedded" tabindex="-1" data-tab="embedded">Embedded content</button>
+          <button type="button" role="tab" id="fx-tab-hex" class="fx-tab" aria-selected="false" aria-controls="fx-panel-hex" tabindex="-1" data-tab="hex">Hex viewer</button></div>
+        <div role="tabpanel" id="fx-panel-overview" class="fx-tabpanel" aria-labelledby="fx-tab-overview" tabindex="0">
+          <div id="fx-overview" class="result empty">Choose a file above.</div>
+          <div class="button-row" id="fx-actions"><button class="primary" id="fx-analyze" type="button">Run analysis</button><button class="secondary" id="fx-cancel" type="button">Cancel analysis</button><button class="secondary danger" id="fx-delete" type="button">Delete file</button></div>
+          <div id="fx-delete-confirm" class="fx-confirm" hidden><p><b>Delete this file and all of its results?</b> The stored copy is erased and this cannot be undone.</p>
+            <div class="button-row"><button class="secondary danger" id="fx-delete-yes" type="button">Delete permanently</button><button class="secondary" id="fx-delete-no" type="button">Keep it</button></div></div>
+          <div class="form-grid" id="fx-assign-row"><label for="fx-assign">Case<select id="fx-assign"><option value="">No case</option></select></label><div class="button-row"><button class="secondary" id="fx-assign-go" type="button">Save case</button></div></div></div>
+        <div role="tabpanel" id="fx-panel-findings" class="fx-tabpanel" aria-labelledby="fx-tab-findings" tabindex="0" hidden>
+          <div class="form-grid"><label for="fx-sev">Show<select id="fx-sev"><option value="">All findings</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option><option value="info">Information</option></select></label></div>
+          <div id="fx-findings" class="result empty" aria-live="polite">No findings loaded.</div></div>
+        <div role="tabpanel" id="fx-panel-metadata" class="fx-tabpanel" aria-labelledby="fx-tab-metadata" tabindex="0" hidden>
+          <div id="fx-metadata" class="result empty">No metadata loaded.</div></div>
+        <div role="tabpanel" id="fx-panel-structure" class="fx-tabpanel" aria-labelledby="fx-tab-structure" tabindex="0" hidden>
+          <div id="fx-structure" class="result empty" aria-live="polite">No structure loaded.</div></div>
+        <div role="tabpanel" id="fx-panel-embedded" class="fx-tabpanel" aria-labelledby="fx-tab-embedded" tabindex="0" hidden>
+          <div id="fx-embedded" class="result empty" aria-live="polite">No embedded content loaded.</div></div>
+        <div role="tabpanel" id="fx-panel-hex" class="fx-tabpanel" aria-labelledby="fx-tab-hex" tabindex="0" hidden>
+          <div class="form-grid three"><label for="fx-hex-offset">Start at byte<input id="fx-hex-offset" type="number" min="0" step="1" value="0"></label>
+          <label for="fx-hex-length">Bytes to show<select id="fx-hex-length"><option value="256">256</option><option value="512" selected>512</option><option value="1024">1024</option><option value="4096">4096</option></select></label>
+          <div class="button-row"><button class="secondary" id="fx-hex-go" type="button">Show</button><button class="secondary" id="fx-hex-prev" type="button">Previous</button><button class="secondary" id="fx-hex-next" type="button">Next</button></div></div>
+          <div class="form-grid three"><label for="fx-find">Search the file<input id="fx-find" type="text" maxlength="130" autocomplete="off" spellcheck="false" placeholder="50 4b 03 04 or some text"></label>
+          <label for="fx-find-mode">Search as<select id="fx-find-mode"><option value="hex">Hex bytes</option><option value="text">Text</option></select></label>
+          <div class="button-row"><button class="secondary" id="fx-find-go" type="button">Search</button></div></div>
+          <div id="fx-hits" class="result empty" aria-live="polite">Search results appear here.</div>
+          <div id="fx-hex" class="result empty" aria-live="polite">Open the viewer to read the raw bytes. Only owners, admins and analysts can see them.</div></div>
+      </article>
+      <article class="panel spaced"><h2 class="panel-title">Cases</h2>
+        <p class="muted">A case groups the files of one investigation and keeps your notes with them.</p>
+        <div class="form-grid"><label for="fx-case-name">Case name<input id="fx-case-name" type="text" maxlength="120" autocomplete="off"></label>
+        <label for="fx-case-desc">Description (optional)<input id="fx-case-desc" type="text" maxlength="1000" autocomplete="off"></label></div>
+        <div class="button-row"><button class="secondary" id="fx-case-create" type="button">Create case</button></div>
+        <div id="fx-cases" class="result empty" aria-live="polite">No cases yet.</div>
+        <div id="fx-case-detail" hidden><h3 id="fx-case-title" tabindex="-1">Case</h3><div id="fx-case-body" class="result"></div>
+          <label for="fx-note">Add a note<textarea id="fx-note" rows="3" maxlength="4000"></textarea></label>
+          <div class="button-row"><button class="secondary" id="fx-note-add" type="button">Save note</button></div></div></article>
+    </section>
+
 
     <section id="signatures" class="view">
       <div class="section-head"><div><div class="eyebrow">Analyze / signatures</div><h1>Digital Signature &amp; Document Verification</h1><p>Sign a document or text with a private key, and verify a signature with the matching public key. A valid signature shows the document has not changed since it was signed by that key.</p></div></div>
@@ -263,7 +333,8 @@ api_key = "sk_test_1234567890abcdef"</textarea></label><button class="primary" i
       <button class="module-card" data-open="hashing" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-lines"/></svg><b>Hash Generator &amp; Integrity Checker</b><small>Hash text or files, check a download against its published checksum, compare two files.</small></button>
 <button class="module-card" data-open="attacks" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg><b>Cryptographic Attack Simulator</b><small>Break weak ciphers and replay padding-oracle and length-extension attacks on toy targets.</small></button>
 <button class="module-card" data-open="pki" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-key"/></svg><b>Public Key Cryptography Toolkit</b><small>Generate RSA, EC and Ed25519 keys, inspect fingerprints, encrypt and decrypt short messages.</small></button>
-<button class="module-card" data-open="stego" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><b>Steganography Studio</b><small>Hide a message or file in an image, recover it, and test images for hidden data.</small></button>
+<button class="module-card" data-open="stego" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><b>Steganography: hide and reveal</b><small>Hide a message or file in an image, recover it, and test images for hidden data.</small></button>
+<button class="module-card" data-open="forensics" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-target"/></svg><b>Steganography Analyzer</b><small>Find appended, embedded and out-of-place data in images, audio, video and PDFs.</small></button>
 <button class="module-card" data-open="netscanner" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-server"/></svg><b>Network Scanner</b><small>Authorized host discovery and TCP port scans, saved with history.</small></button>
 <button class="module-card" data-open="signatures" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-doc"/></svg><b>Digital Signature &amp; Document Verification</b><small>Sign documents and verify signatures with the signer public key.</small></button>
 <button class="module-card" data-open="controlplane" data-category="analyze"><svg class="icon module-icon" aria-hidden="true" focusable="false"><use href="#i-server"/></svg><b>Authentication &amp; Access Control</b><small>Sign in, manage the team and roles, run signed agent jobs, and verify the tamper-evident audit log.</small></button>
@@ -373,5 +444,5 @@ api_key = "sk_test_1234567890abcdef"</textarea></label><button class="primary" i
   </form>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div><script src="/app.js"></script><script src="/controlplane.js"></script><script src="/settings.js"></script><script src="/cryptolib.js"></script>
-<script src="/webcheck.js"></script><script src="/report.js"></script><script src="/pki.js"></script><script src="/stego.js"></script><script src="/netscanner.js"></script><script src="/lessons.js"></script><script src="/signin.js"></script>
+<script src="/webcheck.js"></script><script src="/report.js"></script><script src="/pki.js"></script><script src="/stego.js"></script><script src="/netscanner.js"></script><script src="/forensics.js"></script><script src="/lessons.js"></script><script src="/signin.js"></script>
 </body></html>

@@ -8,7 +8,6 @@ to a single local organization unless a token is sent.
 from __future__ import annotations
 
 import ipaddress
-from dataclasses import dataclass
 from datetime import timedelta, timezone
 from typing import Literal
 
@@ -23,38 +22,17 @@ from backend.network_scanner import engine, security, worker
 from backend.network_scanner.models import (
     PORT_STATES, SCAN_STATUSES, DiscoveredHost, NetworkScan, NetworkScanTarget, PortObservation, ScanAuditLog, transition, utcnow)
 
+from backend.routes.tenant_context import LOCAL_ORG, Context, resolve_context  # noqa: E402,F401
+
 router = APIRouter(prefix="/api/network", tags=["network-scanner"])
 
-LOCAL_ORG = "local"
 WRITE_ROLES = ("owner", "admin", "analyst")
 DELETE_ROLES = ("owner", "admin")
 
 
-@dataclass(frozen=True)
-class Context:
-    organization_id: str
-    user_id: str | None
-    role: str
-    source_ip: str | None
-
-    def require(self, *roles: str) -> None:
-        if self.role not in roles:
-            raise HTTPException(403, "Your role cannot do this in this organization.")
-
-
 def context(request: Request, credentials=Depends(identity.bearer), db: Session = Depends(identity.get_db)) -> Context:
     worker.ensure_started()
-    source = request.client.host if request.client else None
-    if credentials is not None:
-        user = identity.current_user(credentials, db)
-        org = request.headers.get("x-organization-id", "").strip()
-        if not org:
-            raise HTTPException(400, "The X-Organization-ID header is required.")
-        member = identity.active_membership(user, org, db)
-        return Context(org, user.id, member.role, source)
-    if identity.is_production():
-        raise HTTPException(401, "Authentication required", headers={"WWW-Authenticate": "Bearer"})
-    return Context(LOCAL_ORG, None, "owner", source)
+    return resolve_context(request, credentials, db)
 
 
 class AuthorizationBody(BaseModel):
